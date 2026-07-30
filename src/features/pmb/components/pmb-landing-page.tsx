@@ -22,12 +22,14 @@ import {
   Sparkles,
   UsersRound,
   WalletCards,
+  type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CampusLogo } from "@/features/pmb/components/campus-logo";
 import { usePmbLanding } from "@/features/pmb/hooks/use-pmb-landing";
 import type {
+  AdmissionStep,
   AdmissionWave,
   StudyProgram,
 } from "@/features/pmb/types/pmb.types";
@@ -70,23 +72,12 @@ const waveLabel: Record<AdmissionWave["status"], string> = {
   closed: "Telah ditutup",
 };
 
-const faqItems = [
-  {
-    question: "Bagaimana cara memulai pendaftaran?",
-    answer:
-      "Pilih program studi yang kamu minati, klik Daftar Sekarang, lalu buat akun. Pilihanmu akan otomatis dibawa ke formulir registrasi dan masih bisa diubah.",
-  },
-  {
-    question: "Apakah saya dapat mengubah pilihan program studi?",
-    answer:
-      "Bisa. Pilihan jenjang, fakultas, dan program studi dapat diubah sebelum kamu melanjutkan ke tahap pembayaran pendaftaran.",
-  },
-  {
-    question: "Kapan formulir pendaftaran lengkap dapat diisi?",
-    answer:
-      "Formulir lengkap terbuka setelah pembayaran biaya pendaftaran berhasil diverifikasi oleh tim PMB.",
-  },
-];
+const admissionStepIcons: Record<AdmissionStep["icon"], LucideIcon> = {
+  program: GraduationCap,
+  account: UsersRound,
+  payment: ReceiptText,
+  form: ShieldCheck,
+};
 
 function AdmissionStatusCard({
   wave,
@@ -130,7 +121,9 @@ function AdmissionStatusCard({
               <p className="text-[11px] font-medium text-blue-100">
                 Periode pendaftaran
               </p>
-              <p className="mt-0.5 text-sm font-bold text-white">{wave.period}</p>
+              <p className="mt-0.5 text-sm font-bold text-white">
+                {wave.period}
+              </p>
             </div>
           </div>
         </div>
@@ -276,9 +269,7 @@ export function PmbLandingPage() {
   const { data, isPending } = usePmbLanding();
   const levels = useMemo(
     () =>
-      data
-        ? Array.from(new Set(data.programs.map((item) => item.level)))
-        : [],
+      data ? Array.from(new Set(data.programs.map((item) => item.level))) : [],
     [data],
   );
   const [selectedLevel, setSelectedLevel] = useState<string>();
@@ -293,11 +284,13 @@ export function PmbLandingPage() {
     return <LandingSkeleton />;
   }
 
+  console.log("ok");
+
   return (
     <div className="min-h-screen overflow-x-hidden bg-white text-slate-950">
       <header className="absolute inset-x-0 top-0 z-50">
         <div className="mx-auto flex h-20 max-w-[1240px] items-center justify-between px-5 sm:px-8 lg:px-10">
-          <CampusLogo />
+          <CampusLogo campus={data.campus} />
 
           <nav
             aria-label="Navigasi utama"
@@ -520,50 +513,29 @@ export function PmbLandingPage() {
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                {[
-                  {
-                    icon: GraduationCap,
-                    step: "01",
-                    title: "Pilih program",
-                    text: "Tentukan jenjang dan program studi yang sesuai dengan tujuanmu.",
-                  },
-                  {
-                    icon: UsersRound,
-                    step: "02",
-                    title: "Buat akun",
-                    text: "Isi data akun dasar untuk menyimpan pilihan dan progresmu.",
-                  },
-                  {
-                    icon: ReceiptText,
-                    step: "03",
-                    title: "Selesaikan pembayaran",
-                    text: "Bayar biaya pendaftaran dan tunggu verifikasi dari tim PMB.",
-                  },
-                  {
-                    icon: ShieldCheck,
-                    step: "04",
-                    title: "Lengkapi formulir",
-                    text: "Isi data pendaftaran lengkap dengan panduan langkah demi langkah.",
-                  },
-                ].map((item) => (
-                  <article
-                    key={item.step}
-                    className="group rounded-[24px] border border-white/10 bg-white/[0.055] p-6 transition-colors hover:bg-white/[0.09]"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="grid size-11 place-items-center rounded-2xl bg-blue-500/15 text-cyan-300">
-                        <item.icon className="size-5" />
-                      </span>
-                      <span className="text-xs font-black tracking-[0.14em] text-blue-300/60">
-                        {item.step}
-                      </span>
-                    </div>
-                    <h3 className="mt-7 text-lg font-bold">{item.title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-blue-100/65">
-                      {item.text}
-                    </p>
-                  </article>
-                ))}
+                {data.admissionSteps.map((item) => {
+                  const StepIcon = admissionStepIcons[item.icon];
+
+                  return (
+                    <article
+                      key={item.id}
+                      className="group rounded-[24px] border border-white/10 bg-white/[0.055] p-6 transition-colors hover:bg-white/[0.09]"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="grid size-11 place-items-center rounded-2xl bg-blue-500/15 text-cyan-300">
+                          <StepIcon className="size-5" />
+                        </span>
+                        <span className="text-xs font-black tracking-[0.14em] text-blue-300/60">
+                          {String(item.order).padStart(2, "0")}
+                        </span>
+                      </div>
+                      <h3 className="mt-7 text-lg font-bold">{item.title}</h3>
+                      <p className="mt-2 text-sm leading-6 text-blue-100/65">
+                        {item.description}
+                      </p>
+                    </article>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -586,8 +558,8 @@ export function PmbLandingPage() {
             </div>
 
             <div className="divide-y divide-slate-200 border-y border-slate-200">
-              {faqItems.map((item, index) => (
-                <details className="faq-item group py-1" key={item.question}>
+              {data.faqs.map((item, index) => (
+                <details className="faq-item group py-1" key={item.id}>
                   <summary className="flex min-h-20 cursor-pointer list-none items-center justify-between gap-6 py-4 text-left text-base font-bold text-slate-950 marker:hidden">
                     <span className="flex items-center gap-4">
                       <span className="text-xs font-black text-blue-600">
@@ -635,10 +607,9 @@ export function PmbLandingPage() {
         <div className="mx-auto max-w-[1160px]">
           <div className="grid gap-10 pb-12 md:grid-cols-[1.3fr_0.7fr_1fr]">
             <div>
-              <CampusLogo />
+              <CampusLogo campus={data.campus} />
               <p className="mt-5 max-w-sm text-sm leading-6 text-slate-500">
-                Platform Penerimaan Mahasiswa Baru Universitas Arunika untuk
-                proses pendaftaran yang lebih mudah dan transparan.
+                {data.campus.description}
               </p>
             </div>
             <div>
@@ -659,31 +630,34 @@ export function PmbLandingPage() {
               <p className="text-sm font-bold text-slate-900">Kontak PMB</p>
               <div className="mt-5 space-y-3 text-sm text-slate-500">
                 <a
-                  href="https://wa.me/6281234567890"
+                  href={data.campus.contact.whatsappUrl}
                   className="flex items-center gap-3 hover:text-blue-700"
                 >
                   <MessageCircleMore className="size-4 text-blue-600" />
-                  +62 812 3456 7890
+                  {data.campus.contact.whatsappLabel}
                 </a>
                 <a
-                  href="mailto:pmb@arunika.ac.id"
+                  href={`mailto:${data.campus.contact.email}`}
                   className="flex items-center gap-3 hover:text-blue-700"
                 >
                   <Mail className="size-4 text-blue-600" />
-                  pmb@arunika.ac.id
+                  {data.campus.contact.email}
                 </a>
                 <span className="flex items-start gap-3">
                   <MapPin className="mt-0.5 size-4 shrink-0 text-blue-600" />
-                  Gedung Rektorat, Lantai 1
+                  {data.campus.contact.address}
                 </span>
               </div>
             </div>
           </div>
           <div className="flex flex-col gap-3 border-t border-slate-200 pt-7 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
-            <p>© 2026 Universitas Arunika. Hak cipta dilindungi.</p>
+            <p>
+              © 2026 {data.campus.institutionType} {data.campus.name}. Hak cipta
+              dilindungi.
+            </p>
             <p className="inline-flex items-center gap-2">
               <Phone className="size-3.5" />
-              Pusat bantuan PMB: Senin–Jumat, 08.00–16.00 WIB
+              Pusat bantuan PMB: {data.campus.contact.helpHours}
             </p>
           </div>
         </div>
