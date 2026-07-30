@@ -172,7 +172,7 @@ export function RegistrationPage() {
   return (
     <PmbFlowShell
       currentStep={2}
-      eyebrow="Tahap 2 dari 3"
+      eyebrow="Tahap 2 dari 5"
       title="Buat akun pendaftaranmu."
       description="Pastikan pilihan studi sudah benar, lalu isi data akun yang aktif agar seluruh informasi PMB dapat kami sampaikan."
     >

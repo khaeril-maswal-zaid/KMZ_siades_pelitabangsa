@@ -1,19 +1,26 @@
-import { pmbDashboardMock } from "@/features/pmb/mocks/registration.mock";
+import { createPmbDashboardMock } from "@/features/pmb/mocks/registration.mock";
 import { isPmbMockMode } from "@/features/pmb/services/pmb.service";
-import type { PmbDashboardData } from "@/features/pmb/types/registration.types";
+import type {
+  PmbDashboardData,
+  PmbDashboardProgress,
+} from "@/features/pmb/types/registration.types";
 import api from "@/lib/axios";
 
 type DashboardApiResponse = {
   data: PmbDashboardData;
 };
 
-export function getPmbDashboardMockData(): PmbDashboardData {
-  return pmbDashboardMock;
+export function getPmbDashboardMockData(
+  progress: PmbDashboardProgress,
+): PmbDashboardData {
+  return createPmbDashboardMock(progress);
 }
 
-export async function getPmbDashboardData(): Promise<PmbDashboardData> {
+export async function getPmbDashboardData(
+  progress: PmbDashboardProgress,
+): Promise<PmbDashboardData> {
   if (isPmbMockMode()) {
-    return getPmbDashboardMockData();
+    return getPmbDashboardMockData(progress);
   }
 
   const response = await api.get<DashboardApiResponse>("/pmb/camaba/dashboard");

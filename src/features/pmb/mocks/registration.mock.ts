@@ -1,6 +1,7 @@
 import type {
   ApplicantSession,
   PmbDashboardData,
+  PmbDashboardProgress,
 } from "@/features/pmb/types/registration.types";
 
 export const registrationResultMock: Omit<
@@ -12,12 +13,25 @@ export const registrationResultMock: Omit<
   token: "mock-pmb-token-2026",
 };
 
-export const pmbDashboardMock: PmbDashboardData = {
-  applicationStatus: "Belum Melakukan Pembayaran",
-  paymentStatus: "Menunggu Pembayaran",
-  nextAction:
-    "Lakukan pembayaran biaya pendaftaran untuk membuka formulir lengkap.",
-  processSteps: [
+export function createPmbDashboardMock(
+  progress: PmbDashboardProgress,
+): PmbDashboardData {
+  const isPaid = progress.paymentStatus === "paid";
+  const isSubmitted = progress.formSubmitted;
+
+  return {
+    applicationStatus: isSubmitted
+      ? "Menunggu Verifikasi Administrasi"
+      : isPaid
+        ? "Pembayaran Berhasil"
+        : "Belum Melakukan Pembayaran",
+    paymentStatus: isPaid ? "Pembayaran Berhasil" : "Menunggu Pembayaran",
+    nextAction: isSubmitted
+      ? "Formulir telah diterima. Pantau dashboard untuk hasil verifikasi administrasi."
+      : isPaid
+        ? "Pembayaran terverifikasi. Lengkapi formulir pendaftaran untuk melanjutkan."
+        : "Lakukan pembayaran biaya pendaftaran untuk membuka formulir lengkap.",
+    processSteps: [
     {
       id: "registration",
       label: "Registrasi",
@@ -34,25 +48,25 @@ export const pmbDashboardMock: PmbDashboardData = {
       id: "confirm-selection",
       label: "Konfirmasi Pilihan",
       description: "Pastikan program studi yang dipilih sudah tepat.",
-      status: "current",
+      status: "completed",
     },
     {
       id: "payment",
       label: "Pembayaran",
       description: "Pembayaran biaya pendaftaran.",
-      status: "upcoming",
+      status: isPaid ? "completed" : "current",
     },
     {
       id: "application-form",
       label: "Formulir",
       description: "Lengkapi data pribadi dan pendidikan.",
-      status: "upcoming",
+      status: isSubmitted ? "completed" : isPaid ? "current" : "upcoming",
     },
     {
       id: "verification",
       label: "Verifikasi",
       description: "Tim PMB memeriksa data pendaftaran.",
-      status: "upcoming",
+      status: isSubmitted ? "current" : "upcoming",
     },
     {
       id: "selection",
@@ -72,5 +86,6 @@ export const pmbDashboardMock: PmbDashboardData = {
       description: "Lengkapi tahap akhir sebagai mahasiswa baru.",
       status: "upcoming",
     },
-  ],
-};
+    ],
+  };
+}

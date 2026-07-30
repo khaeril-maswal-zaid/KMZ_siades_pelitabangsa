@@ -110,7 +110,7 @@ export function ProgramSelectionPage({
   return (
     <PmbFlowShell
       currentStep={1}
-      eyebrow="Tahap 1 dari 3"
+      eyebrow="Tahap 1 dari 5"
       title="Pilih jalan yang paling sesuai untukmu."
       description="Mulai dari jenjang, lanjutkan ke fakultas, lalu tentukan program studi. Pilihan ini masih dapat diubah pada langkah berikutnya."
     >

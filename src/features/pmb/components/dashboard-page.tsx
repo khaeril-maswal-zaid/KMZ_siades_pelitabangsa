@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { toast } from "sonner";
 import { PmbFlowShell } from "@/features/pmb/components/pmb-flow-shell";
 import { usePmbRegistration } from "@/features/pmb/context/pmb-registration-provider";
 import { usePmbDashboard } from "@/features/pmb/hooks/use-pmb-dashboard";
@@ -27,8 +26,22 @@ const currencyFormatter = new Intl.NumberFormat("id-ID", {
 
 export function DashboardPage() {
   const router = useRouter();
-  const { selection, applicant, isReady } = usePmbRegistration();
-  const { data } = usePmbDashboard();
+  const {
+    selection,
+    applicant,
+    payment,
+    formSubmission,
+    isReady,
+  } = usePmbRegistration();
+  const paymentStatus = payment.receipt
+    ? "paid"
+    : payment.virtualAccount
+      ? "generated"
+      : "unpaid";
+  const { data } = usePmbDashboard({
+    paymentStatus,
+    formSubmitted: Boolean(formSubmission),
+  });
 
   useEffect(() => {
     if (!isReady) {
@@ -60,7 +73,7 @@ export function DashboardPage() {
   return (
     <PmbFlowShell
       currentStep={3}
-      eyebrow="Tahap 3 dari 3"
+      eyebrow="Tahap 3 dari 5"
       title={`Selamat datang, ${firstName}!`}
       description="Akunmu sudah aktif. Pantau progres, periksa pilihan studi, dan lanjutkan setiap tahap penerimaan dari dashboard ini."
     >
@@ -69,9 +82,19 @@ export function DashboardPage() {
           <StatusCard
             label="Status pendaftaran"
             value={data.applicationStatus}
-            description="Perlu tindakanmu"
-            icon={<Clock3 className="size-5" />}
-            tone="amber"
+            description={
+              formSubmission
+                ? "Sedang diperiksa tim PMB"
+                : "Perlu tindakanmu"
+            }
+            icon={
+              formSubmission ? (
+                <CheckCircle2 className="size-5" />
+              ) : (
+                <Clock3 className="size-5" />
+              )
+            }
+            tone={formSubmission ? "emerald" : "amber"}
           />
           <StatusCard
             label="Nomor pendaftaran"
@@ -206,15 +229,24 @@ export function DashboardPage() {
               </p>
               <button
                 type="button"
+                disabled={Boolean(formSubmission)}
                 onClick={() =>
-                  toast.info(
-                    "Tahap pembayaran sedang disiapkan dan akan segera tersedia.",
+                  router.push(
+                    payment.receipt
+                      ? "/camaba/formulir"
+                      : "/camaba/pembayaran",
                   )
                 }
-                className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-5 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition-all hover:-translate-y-0.5 hover:bg-blue-700"
+                className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-5 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition-all hover:-translate-y-0.5 hover:bg-blue-700 disabled:cursor-default disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none disabled:hover:translate-y-0"
               >
-                Lanjutkan proses
-                <ArrowRight className="size-4" />
+                {formSubmission
+                  ? "Menunggu verifikasi"
+                  : payment.receipt
+                    ? "Lengkapi formulir"
+                    : payment.virtualAccount
+                      ? "Lihat tagihan"
+                      : "Lanjutkan pembayaran"}
+                {!formSubmission && <ArrowRight className="size-4" />}
               </button>
             </aside>
           </div>
@@ -235,12 +267,13 @@ function StatusCard({
   value: string;
   description: string;
   icon: React.ReactNode;
-  tone: "amber" | "blue" | "cyan";
+  tone: "amber" | "blue" | "cyan" | "emerald";
 }) {
   const toneClassName = {
     amber: "bg-amber-50 text-amber-700",
     blue: "bg-blue-50 text-blue-700",
     cyan: "bg-cyan-50 text-cyan-700",
+    emerald: "bg-emerald-50 text-emerald-700",
   }[tone];
 
   return (

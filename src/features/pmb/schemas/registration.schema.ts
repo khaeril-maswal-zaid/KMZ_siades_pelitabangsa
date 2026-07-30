@@ -1,4 +1,13 @@
 import { z } from "zod";
+import {
+  applicationFormDraftSchema,
+  applicationSubmissionSchema,
+} from "@/features/pmb/schemas/application-form.schema";
+import { paymentStateSchema } from "@/features/pmb/schemas/payment.schema";
+import {
+  emptyApplicationFormDraft,
+  emptyPaymentState,
+} from "@/features/pmb/utils/application-form.defaults";
 
 export const registrationFormSchema = z
   .object({
@@ -53,4 +62,7 @@ export const applicantSessionSchema = z.object({
 export const registrationStorageSchema = z.object({
   selection: studySelectionSchema.nullable(),
   applicant: applicantSessionSchema.nullable(),
+  payment: paymentStateSchema.default(emptyPaymentState),
+  formDraft: applicationFormDraftSchema.default(emptyApplicationFormDraft),
+  formSubmission: applicationSubmissionSchema.nullable().default(null),
 });

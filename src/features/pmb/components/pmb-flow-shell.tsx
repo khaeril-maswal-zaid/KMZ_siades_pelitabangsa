@@ -8,7 +8,7 @@ import { RegistrationProgress } from "@/features/pmb/components/registration-pro
 import { usePmbLanding } from "@/features/pmb/hooks/use-pmb-landing";
 
 type PmbFlowShellProps = {
-  currentStep: 1 | 2 | 3;
+  currentStep: 1 | 2 | 3 | 4 | 5;
   eyebrow: string;
   title: string;
   description: string;

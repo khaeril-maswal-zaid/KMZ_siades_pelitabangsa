@@ -31,6 +31,9 @@ export type ApplicantSession = {
 export type RegistrationState = {
   selection: StudySelection | null;
   applicant: ApplicantSession | null;
+  payment: PaymentState;
+  formDraft: ApplicationFormDraft;
+  formSubmission: ApplicationSubmission | null;
 };
 
 export type PmbProcessStep = {
@@ -46,3 +49,13 @@ export type PmbDashboardData = {
   nextAction: string;
   processSteps: PmbProcessStep[];
 };
+
+export type PmbDashboardProgress = {
+  paymentStatus: "unpaid" | "generated" | "paid";
+  formSubmitted: boolean;
+};
+import type {
+  ApplicationFormDraft,
+  ApplicationSubmission,
+} from "@/features/pmb/types/application-form.types";
+import type { PaymentState } from "@/features/pmb/types/payment.types";

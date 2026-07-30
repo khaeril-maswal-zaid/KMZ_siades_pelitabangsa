@@ -14,8 +14,11 @@ NEXT_PUBLIC_USE_MOCK_API=true
 
 Data landing dan program studi berada di `mocks/pmb-landing.mock.ts`. Hasil
 registrasi serta progres dashboard berada di `mocks/registration.mock.ts`.
-Pilihan studi dan sesi pendaftar disimpan di `localStorage` dengan validasi Zod,
-sedangkan password tidak pernah disimpan.
+Metode pembayaran berada di `mocks/payment.mock.ts`, sedangkan referensi
+wilayah dan sekolah berada di `mocks/application-form.mock.ts`.
+
+Pilihan studi, sesi pendaftar, status pembayaran, dan draft formulir disimpan
+di `localStorage` dengan validasi Zod. Password tidak pernah disimpan.
 
 ## Beralih ke API Laravel
 
@@ -31,6 +34,13 @@ Kontrak endpoint yang sudah disiapkan:
 - `GET /pmb/landing` untuk profil kampus, gelombang, biaya, dan program studi.
 - `POST /pmb/register` untuk membuat akun calon mahasiswa.
 - `GET /pmb/camaba/dashboard` untuk status dan progres pendaftaran.
+- `GET /pmb/payment-methods` untuk daftar metode pembayaran.
+- `POST /pmb/camaba/payments/virtual-account` untuk membuat Virtual Account.
+- `POST /pmb/camaba/payments/simulate-success` untuk simulasi pembayaran.
+- `GET /pmb/references/villages` untuk pencarian desa/kelurahan.
+- `GET /pmb/references/schools/{npsn}` untuk pencarian sekolah.
+- `PUT /pmb/camaba/application/draft` untuk autosave draft formulir.
+- `POST /pmb/camaba/application/submit` untuk mengirim formulir.
 
 Respons landing mengikuti schema di `schemas/pmb-landing.schema.ts`. Jika
 kontrak backend berubah, cukup sesuaikan schema, mapper, atau service terkait;

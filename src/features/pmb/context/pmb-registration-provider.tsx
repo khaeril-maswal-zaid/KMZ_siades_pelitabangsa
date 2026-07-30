@@ -10,10 +10,23 @@ import {
 } from "react";
 import { registrationStorageSchema } from "@/features/pmb/schemas/registration.schema";
 import type {
+  ApplicationFormDraft,
+  ApplicationSubmission,
+} from "@/features/pmb/types/application-form.types";
+import type {
+  PaymentBankId,
+  PaymentReceipt,
+  VirtualAccount,
+} from "@/features/pmb/types/payment.types";
+import type {
   ApplicantSession,
   RegistrationState,
   StudySelection,
 } from "@/features/pmb/types/registration.types";
+import {
+  emptyApplicationFormDraft,
+  emptyPaymentState,
+} from "@/features/pmb/utils/application-form.defaults";
 
 const STORAGE_KEY = "arunika_pmb_registration_v1";
 
@@ -21,12 +34,20 @@ type PmbRegistrationContextValue = RegistrationState & {
   isReady: boolean;
   setSelection: (selection: StudySelection) => void;
   completeRegistration: (applicant: ApplicantSession) => void;
+  selectPaymentBank: (bankId: PaymentBankId) => void;
+  setVirtualAccount: (virtualAccount: VirtualAccount) => void;
+  completePayment: (receipt: PaymentReceipt) => void;
+  setFormDraft: (draft: ApplicationFormDraft) => void;
+  submitApplication: (submission: ApplicationSubmission) => void;
   clearRegistration: () => void;
 };
 
 const initialState: RegistrationState = {
   selection: null,
   applicant: null,
+  payment: emptyPaymentState,
+  formDraft: emptyApplicationFormDraft,
+  formSubmission: null,
 };
 
 const PmbRegistrationContext =
@@ -71,9 +92,80 @@ export function PmbRegistrationProvider({
       ...state,
       isReady,
       setSelection: (selection) =>
-        setState((current) => ({ ...current, selection })),
+        setState((current) => {
+          const programChanged =
+            current.selection?.programId &&
+            current.selection.programId !== selection.programId;
+
+          return {
+            ...current,
+            selection,
+            payment: programChanged ? emptyPaymentState : current.payment,
+            formDraft: programChanged
+              ? emptyApplicationFormDraft
+              : current.formDraft,
+            formSubmission: programChanged
+              ? null
+              : current.formSubmission,
+            applicant:
+              programChanged && current.applicant
+                ? {
+                    ...current.applicant,
+                    status: "Menunggu Pembayaran",
+                  }
+                : current.applicant,
+          };
+        }),
       completeRegistration: (applicant) =>
         setState((current) => ({ ...current, applicant })),
+      selectPaymentBank: (bankId) =>
+        setState((current) => ({
+          ...current,
+          payment:
+            current.payment.selectedBankId === bankId
+              ? current.payment
+              : {
+                  selectedBankId: bankId,
+                  virtualAccount: null,
+                  receipt: null,
+                },
+        })),
+      setVirtualAccount: (virtualAccount) =>
+        setState((current) => ({
+          ...current,
+          payment: {
+            selectedBankId: virtualAccount.bankId,
+            virtualAccount,
+            receipt: null,
+          },
+        })),
+      completePayment: (receipt) =>
+        setState((current) => ({
+          ...current,
+          applicant: current.applicant
+            ? { ...current.applicant, status: "Pembayaran Berhasil" }
+            : current.applicant,
+          payment: {
+            selectedBankId: receipt.bankId,
+            virtualAccount: current.payment.virtualAccount
+              ? { ...current.payment.virtualAccount, status: "paid" }
+              : null,
+            receipt,
+          },
+        })),
+      setFormDraft: (formDraft) =>
+        setState((current) => ({ ...current, formDraft })),
+      submitApplication: (formSubmission) =>
+        setState((current) => ({
+          ...current,
+          applicant: current.applicant
+            ? {
+                ...current.applicant,
+                status: "Menunggu Verifikasi Administrasi",
+              }
+            : current.applicant,
+          formSubmission,
+        })),
       clearRegistration: () => setState(initialState),
     }),
     [isReady, state],
