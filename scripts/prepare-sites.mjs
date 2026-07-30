@@ -1,4 +1,4 @@
-import { cp, mkdir, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, rm } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -12,9 +12,27 @@ if (dirname(distDirectory) !== projectDirectory) {
 }
 
 await rm(distDirectory, { recursive: true, force: true });
-await cp(openNextDirectory, distDirectory, { recursive: true });
 await mkdir(join(distDirectory, "server"), { recursive: true });
-await writeFile(
-  join(distDirectory, "server", "index.js"),
-  'export { default } from "../worker.js";\nexport * from "../worker.js";\n',
+
+const openNextEntries = await readdir(openNextDirectory, {
+  withFileTypes: true,
+});
+
+for (const entry of openNextEntries) {
+  if (entry.name === "assets") {
+    continue;
+  }
+
+  const targetName = entry.name === "worker.js" ? "index.js" : entry.name;
+  await cp(
+    join(openNextDirectory, entry.name),
+    join(distDirectory, "server", targetName),
+    { recursive: entry.isDirectory() },
+  );
+}
+
+await cp(
+  join(openNextDirectory, "assets"),
+  join(distDirectory, "assets"),
+  { recursive: true },
 );
