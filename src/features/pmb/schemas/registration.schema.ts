@@ -1,0 +1,56 @@
+import { z } from "zod";
+
+export const registrationFormSchema = z
+  .object({
+    fullName: z
+      .string()
+      .trim()
+      .min(3, "Nama lengkap minimal 3 karakter.")
+      .max(100, "Nama lengkap maksimal 100 karakter."),
+    email: z
+      .email("Masukkan alamat email yang valid.")
+      .transform((value) => value.toLowerCase()),
+    whatsapp: z
+      .string()
+      .regex(/^\d+$/, "Nomor WhatsApp hanya boleh berisi angka.")
+      .regex(
+        /^08\d{8,11}$/,
+        "Gunakan format 08xxxxxxxxxx dengan panjang 10–13 digit.",
+      ),
+    password: z
+      .string()
+      .min(8, "Password minimal 8 karakter.")
+      .max(72, "Password maksimal 72 karakter."),
+    confirmPassword: z.string().min(1, "Konfirmasi password wajib diisi."),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Konfirmasi password belum sama.",
+    path: ["confirmPassword"],
+  });
+
+export type RegistrationFormValues = z.input<typeof registrationFormSchema>;
+
+export const studySelectionSchema = z.object({
+  level: z.string().min(1),
+  faculty: z.string().min(1),
+  programId: z.string().min(1),
+  programName: z.string().min(1),
+  waveId: z.string().min(1),
+  waveName: z.string().min(1),
+  registrationFee: z.number().nonnegative(),
+});
+
+export const applicantSessionSchema = z.object({
+  applicantNumber: z.string().min(1),
+  fullName: z.string().min(1),
+  email: z.email(),
+  whatsapp: z.string().min(1),
+  status: z.string().min(1),
+  token: z.string().min(1),
+  registeredAt: z.string().min(1),
+});
+
+export const registrationStorageSchema = z.object({
+  selection: studySelectionSchema.nullable(),
+  applicant: applicantSessionSchema.nullable(),
+});

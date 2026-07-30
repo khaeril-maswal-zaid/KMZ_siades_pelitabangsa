@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { QueryProvider } from "@/providers/query-provider";
+import { AppProvider } from "@/providers/app-provider";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -58,9 +58,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className="h-full scroll-smooth antialiased">
+    <html
+      lang="id"
+      data-scroll-behavior="smooth"
+      className="h-full scroll-smooth antialiased"
+    >
       <body className="min-h-full">
-        <QueryProvider>{children}</QueryProvider>
+        <AppProvider>{children}</AppProvider>
       </body>
     </html>
   );

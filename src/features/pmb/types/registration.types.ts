@@ -1,0 +1,48 @@
+export type StudySelection = {
+  level: string;
+  faculty: string;
+  programId: string;
+  programName: string;
+  waveId: string;
+  waveName: string;
+  registrationFee: number;
+};
+
+export type RegistrationPayload = {
+  selection: StudySelection;
+  account: {
+    fullName: string;
+    email: string;
+    whatsapp: string;
+    password: string;
+  };
+};
+
+export type ApplicantSession = {
+  applicantNumber: string;
+  fullName: string;
+  email: string;
+  whatsapp: string;
+  status: string;
+  token: string;
+  registeredAt: string;
+};
+
+export type RegistrationState = {
+  selection: StudySelection | null;
+  applicant: ApplicantSession | null;
+};
+
+export type PmbProcessStep = {
+  id: string;
+  label: string;
+  description: string;
+  status: "completed" | "current" | "upcoming";
+};
+
+export type PmbDashboardData = {
+  applicationStatus: string;
+  paymentStatus: string;
+  nextAction: string;
+  processSteps: PmbProcessStep[];
+};

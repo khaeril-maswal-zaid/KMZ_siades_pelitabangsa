@@ -31,8 +31,6 @@ for (const entry of openNextEntries) {
   );
 }
 
-await cp(
-  join(openNextDirectory, "assets"),
-  join(distDirectory, "assets"),
-  { recursive: true },
-);
+await cp(join(openNextDirectory, "assets"), join(distDirectory, "assets"), {
+  recursive: true,
+});

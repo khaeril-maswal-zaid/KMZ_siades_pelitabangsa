@@ -84,6 +84,60 @@ export const pmbLandingMockResponse = {
         accent: "blue",
       },
       {
+        id: "teknologi-laboratorium-medis-d3",
+        level: "D3",
+        faculty: "Fakultas Ilmu Kesehatan",
+        name: "Teknologi Laboratorium Medis",
+        description:
+          "Mempersiapkan tenaga laboratorium kesehatan yang teliti, terampil, dan beretika.",
+        accent: "sky",
+      },
+      {
+        id: "keperawatan-d3",
+        level: "D3",
+        faculty: "Fakultas Ilmu Kesehatan",
+        name: "Keperawatan",
+        description:
+          "Pendidikan vokasi keperawatan dengan pengalaman klinis dan pendekatan humanis.",
+        accent: "cyan",
+      },
+      {
+        id: "teknologi-rekayasa-perangkat-lunak-d4",
+        level: "D4",
+        faculty: "Fakultas Teknologi Terapan",
+        name: "Teknologi Rekayasa Perangkat Lunak",
+        description:
+          "Program sarjana terapan untuk merancang dan mengembangkan produk perangkat lunak industri.",
+        accent: "blue",
+      },
+      {
+        id: "teknologi-rekayasa-multimedia-d4",
+        level: "D4",
+        faculty: "Fakultas Teknologi Terapan",
+        name: "Teknologi Rekayasa Multimedia",
+        description:
+          "Menggabungkan teknologi, desain, dan produksi media interaktif untuk kebutuhan industri kreatif.",
+        accent: "indigo",
+      },
+      {
+        id: "bisnis-digital-d4",
+        level: "D4",
+        faculty: "Fakultas Bisnis Terapan",
+        name: "Bisnis Digital",
+        description:
+          "Membangun kompetensi bisnis, pemasaran, dan inovasi produk di ekosistem digital.",
+        accent: "cyan",
+      },
+      {
+        id: "akuntansi-manajerial-d4",
+        level: "D4",
+        faculty: "Fakultas Bisnis Terapan",
+        name: "Akuntansi Manajerial",
+        description:
+          "Mengolah informasi keuangan menjadi dasar pengambilan keputusan bisnis yang strategis.",
+        accent: "sky",
+      },
+      {
         id: "magister-manajemen-s2",
         level: "S2",
         faculty: "Sekolah Pascasarjana",
@@ -91,6 +145,24 @@ export const pmbLandingMockResponse = {
         description:
           "Memperkuat kemampuan strategis untuk memimpin transformasi organisasi.",
         accent: "indigo",
+      },
+      {
+        id: "magister-sistem-informasi-s2",
+        level: "S2",
+        faculty: "Sekolah Pascasarjana Teknologi",
+        name: "Magister Sistem Informasi",
+        description:
+          "Mendalami tata kelola teknologi, transformasi digital, dan analitik organisasi.",
+        accent: "blue",
+      },
+      {
+        id: "magister-ilmu-komunikasi-s2",
+        level: "S2",
+        faculty: "Sekolah Pascasarjana Sosial",
+        name: "Magister Ilmu Komunikasi",
+        description:
+          "Mengembangkan strategi komunikasi berbasis riset untuk organisasi dan masyarakat.",
+        accent: "cyan",
       },
     ],
     admission_steps: [
