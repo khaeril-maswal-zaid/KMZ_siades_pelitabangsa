@@ -20,6 +20,11 @@ wilayah dan sekolah berada di `mocks/application-form.mock.ts`.
 Pilihan studi, sesi pendaftar, status pembayaran, dan draft formulir disimpan
 di `localStorage` dengan validasi Zod. Password tidak pernah disimpan.
 
+Akun Camaba menggunakan `accountId` untuk proses sebelum formulir dikirim,
+termasuk pembuatan Virtual Account. `applicantNumber` atau Nomor Pendaftaran
+baru diterbitkan oleh respons submit formulir lengkap. Dengan demikian akun
+yang baru dibuat belum dianggap sebagai pendaftar final.
+
 ## Beralih ke API Laravel
 
 Setelah endpoint tersedia, ubah konfigurasi:
@@ -41,6 +46,10 @@ Kontrak endpoint yang sudah disiapkan:
 - `GET /pmb/references/schools/{npsn}` untuk pencarian sekolah.
 - `PUT /pmb/camaba/application/draft` untuk autosave draft formulir.
 - `POST /pmb/camaba/application/submit` untuk mengirim formulir.
+
+Respons submit formulir mengembalikan `applicantNumber`, `submissionNumber`,
+`submittedAt`, dan `status`. Payload pembuatan Virtual Account menggunakan
+`accountId`, bukan Nomor Pendaftaran.
 
 Respons landing mengikuti schema di `schemas/pmb-landing.schema.ts`. Jika
 kontrak backend berubah, cukup sesuaikan schema, mapper, atau service terkait;

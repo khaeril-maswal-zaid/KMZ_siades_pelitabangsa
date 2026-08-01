@@ -2,8 +2,8 @@ export type Citizenship = "WNI" | "WNA";
 
 export type PersonalData = {
   citizenship: Citizenship;
+  country: string;
   identityNumber: string;
-  nisn: string;
   fullName: string;
   birthPlace: string;
   birthDate: string;
@@ -18,11 +18,11 @@ export type AddressData = {
   city: string;
   province: string;
   postalCode: string;
-  country: string;
   fullAddress: string;
 };
 
 export type EducationData = {
+  nisn: string;
   major: string;
   graduationYear: string;
   npsn: string;
@@ -31,21 +31,16 @@ export type EducationData = {
   manualSchool: boolean;
 };
 
-export type ParentData = {
-  fatherName: string;
-  motherName: string;
-};
-
 export type ApplicationFormDraft = {
   personal: PersonalData;
   address: AddressData;
   education: EducationData;
-  parents: ParentData;
   lastStep: number;
   updatedAt: string | null;
 };
 
 export type ApplicationSubmission = {
+  applicantNumber: string;
   status: "Menunggu Verifikasi Administrasi";
   submittedAt: string;
   submissionNumber: string;

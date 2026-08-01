@@ -1,6 +1,5 @@
 import {
   ArrowRight,
-  Building2,
   CalendarDays,
   GraduationCap,
   LoaderCircle,
@@ -40,13 +39,10 @@ export function SelectionSummaryCard({
       icon: GraduationCap,
     },
     {
-      label: "Fakultas",
-      value: selection?.faculty ?? "Belum dipilih",
-      icon: Building2,
-    },
-    {
       label: "Program Studi",
-      value: selection?.programName ?? "Belum dipilih",
+      value: selection
+        ? `${selection.programName} · ${selection.faculty}`
+        : "Belum dipilih",
       icon: GraduationCap,
     },
     {

@@ -160,7 +160,8 @@ export function PmbRegistrationProvider({
           ...current,
           applicant: current.applicant
             ? {
-                ...current.applicant,
+              ...current.applicant,
+                applicantNumber: formSubmission.applicantNumber,
                 status: "Menunggu Verifikasi Administrasi",
               }
             : current.applicant,

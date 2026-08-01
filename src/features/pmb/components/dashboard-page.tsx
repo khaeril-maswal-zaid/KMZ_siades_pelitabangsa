@@ -9,14 +9,20 @@ import {
   Clock3,
   GraduationCap,
   IdCard,
+  UserRound,
   ReceiptText,
   Sparkles,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { useState } from "react";
+import { toast } from "sonner";
 import { PmbFlowShell } from "@/features/pmb/components/pmb-flow-shell";
+import { StudyProgramDialog } from "@/features/pmb/components/study-program-dialog";
 import { usePmbRegistration } from "@/features/pmb/context/pmb-registration-provider";
 import { usePmbDashboard } from "@/features/pmb/hooks/use-pmb-dashboard";
+import { usePmbLanding } from "@/features/pmb/hooks/use-pmb-landing";
+import { resolveStudySelection } from "@/features/pmb/utils/study-selection";
 
 const currencyFormatter = new Intl.NumberFormat("id-ID", {
   style: "currency",
@@ -32,7 +38,9 @@ export function DashboardPage() {
     payment,
     formSubmission,
     isReady,
+    setSelection,
   } = usePmbRegistration();
+  const [selectionDialogOpen, setSelectionDialogOpen] = useState(false);
   const paymentStatus = payment.receipt
     ? "paid"
     : payment.virtualAccount
@@ -42,6 +50,7 @@ export function DashboardPage() {
     paymentStatus,
     formSubmitted: Boolean(formSubmission),
   });
+  const { data: landingData } = usePmbLanding();
 
   useEffect(() => {
     if (!isReady) {
@@ -70,6 +79,20 @@ export function DashboardPage() {
     year: "numeric",
   }).format(new Date(applicant.registeredAt));
 
+  function updateStudyProgram(programId: string) {
+    if (!landingData || formSubmission) {
+      return;
+    }
+    const nextSelection = resolveStudySelection(landingData, programId);
+    if (!nextSelection) {
+      toast.error("Program studi belum berhasil dipilih.");
+      return;
+    }
+    setSelection(nextSelection);
+    setSelectionDialogOpen(false);
+    toast.success("Pilihan program studi berhasil diperbarui.");
+  }
+
   return (
     <PmbFlowShell
       currentStep={3}
@@ -96,13 +119,23 @@ export function DashboardPage() {
             }
             tone={formSubmission ? "emerald" : "amber"}
           />
-          <StatusCard
-            label="Nomor pendaftaran"
-            value={applicant.applicantNumber}
-            description={`Terdaftar ${registeredAt}`}
-            icon={<IdCard className="size-5" />}
-            tone="blue"
-          />
+          {formSubmission && applicant.applicantNumber ? (
+            <StatusCard
+              label="Nomor pendaftaran"
+              value={applicant.applicantNumber}
+              description="Diterbitkan setelah formulir lengkap dikirim"
+              icon={<IdCard className="size-5" />}
+              tone="blue"
+            />
+          ) : (
+            <StatusCard
+              label="Status akun"
+              value="Akun Camaba aktif"
+              description={`Dibuat ${registeredAt}`}
+              icon={<UserRound className="size-5" />}
+              tone="blue"
+            />
+          )}
           <StatusCard
             label="Biaya pendaftaran"
             value={currencyFormatter.format(selection.registrationFee)}
@@ -209,11 +242,17 @@ export function DashboardPage() {
                 />
                 <button
                   type="button"
-                  onClick={() => router.push("/pendaftaran/pilih-program")}
-                  className="min-h-11 w-full rounded-xl border border-slate-200 px-4 text-xs font-bold text-slate-600 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+                  disabled={Boolean(formSubmission)}
+                  onClick={() => setSelectionDialogOpen(true)}
+                  className="min-h-11 w-full rounded-xl border border-slate-200 px-4 text-xs font-bold text-slate-600 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
                 >
-                  Ubah pilihan studi
+                  {formSubmission ? "Pilihan sudah terkunci" : "Ubah pilihan studi"}
                 </button>
+                {formSubmission && (
+                  <p className="text-[11px] leading-4 text-slate-400">
+                    Pilihan dikunci setelah formulir pendaftaran dikirim.
+                  </p>
+                )}
               </div>
             </aside>
 
@@ -252,6 +291,16 @@ export function DashboardPage() {
           </div>
         </div>
       </section>
+      {landingData && selectionDialogOpen && (
+        <StudyProgramDialog
+          open
+          currentProgramId={selection.programId}
+          programs={landingData.programs}
+          resetsProgress={Boolean(payment.virtualAccount || payment.receipt)}
+          onClose={() => setSelectionDialogOpen(false)}
+          onConfirm={updateStudyProgram}
+        />
+      )}
     </PmbFlowShell>
   );
 }

@@ -8,7 +8,8 @@ export const registrationResultMock: Omit<
   ApplicantSession,
   "fullName" | "email" | "whatsapp" | "registeredAt"
 > = {
-  applicantNumber: "PMB-2026-001842",
+  accountId: "CAM-ACCOUNT-001842",
+  applicantNumber: null,
   status: "Menunggu Pembayaran",
   token: "mock-pmb-token-2026",
 };

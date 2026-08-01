@@ -8,7 +8,7 @@ import {
   LoaderCircle,
   SearchX,
 } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import {
   FormControl,
@@ -18,22 +18,31 @@ import {
 import { StepHeading } from "@/features/pmb/components/application-form/personal-step";
 import { useSchoolLookup } from "@/features/pmb/hooks/use-application-form";
 import {
-  educationDataSchema,
+  createEducationDataSchema,
   type EducationDataFormValues,
 } from "@/features/pmb/schemas/application-form.schema";
-import type { EducationData } from "@/features/pmb/types/application-form.types";
+import type {
+  Citizenship,
+  EducationData,
+} from "@/features/pmb/types/application-form.types";
 
 export function EducationStep({
+  citizenship,
   defaultValues,
   onNext,
   onBack,
   isSaving,
 }: {
+  citizenship: Citizenship;
   defaultValues: EducationData;
   onNext: (values: EducationData) => void;
   onBack: (values: EducationData) => void;
   isSaving: boolean;
 }) {
+  const validationSchema = useMemo(
+    () => createEducationDataSchema(citizenship),
+    [citizenship],
+  );
   const {
     register,
     handleSubmit,
@@ -42,7 +51,7 @@ export function EducationStep({
     setValue,
     formState: { errors },
   } = useForm<EducationDataFormValues>({
-    resolver: zodResolver(educationDataSchema),
+    resolver: zodResolver(validationSchema),
     mode: "onTouched",
     reValidateMode: "onChange",
     defaultValues,
@@ -81,6 +90,26 @@ export function EducationStep({
       />
 
       <div className="mt-7 grid gap-5 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <FormControl
+            label={citizenship === "WNI" ? "NISN" : "NISN (jika tersedia)"}
+            error={errors.nisn?.message}
+            helper={
+              citizenship === "WNI"
+                ? "Masukkan 10 digit NISN sesuai data sekolah."
+                : "Kosongkan jika tidak memiliki NISN."
+            }
+          >
+            <input
+              {...register("nisn")}
+              inputMode="numeric"
+              maxLength={10}
+              className={formInputClassName}
+              placeholder="10 digit NISN"
+            />
+          </FormControl>
+        </div>
+
         <FormControl label="Jurusan" error={errors.major?.message}>
           <input
             {...register("major")}
@@ -175,7 +204,7 @@ export function EducationStep({
           </div>
         )}
 
-        {(school || manualSchool || defaultValues.schoolName) && (
+        {manualSchool && (
           <>
             <div className="sm:col-span-2">
               <FormControl
@@ -184,7 +213,6 @@ export function EducationStep({
               >
                 <input
                   {...register("schoolName")}
-                  readOnly={!manualSchool}
                   className={formInputClassName}
                   placeholder="Nama sekolah"
                 />
@@ -197,7 +225,6 @@ export function EducationStep({
               >
                 <textarea
                   {...register("schoolAddress")}
-                  readOnly={!manualSchool}
                   className={`${formInputClassName} min-h-28 resize-y py-3.5`}
                   placeholder="Alamat lengkap sekolah"
                 />

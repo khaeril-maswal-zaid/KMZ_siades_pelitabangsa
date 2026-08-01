@@ -1,10 +1,11 @@
 import { z } from "zod";
+import type { Citizenship } from "@/features/pmb/types/application-form.types";
 
 export const personalDataSchema = z
   .object({
     citizenship: z.enum(["WNI", "WNA"]),
+    country: z.string().trim(),
     identityNumber: z.string().trim(),
-    nisn: z.string().trim(),
     fullName: z.string().trim().min(3, "Nama lengkap minimal 3 karakter."),
     birthPlace: z.string().trim().min(2, "Tempat lahir wajib diisi."),
     birthDate: z.string().min(1, "Tanggal lahir wajib dipilih."),
@@ -20,19 +21,21 @@ export const personalDataSchema = z
           message: "NIK harus terdiri dari 16 digit.",
         });
       }
-      if (!/^\d{10}$/.test(data.nisn)) {
+    } else {
+      if (data.identityNumber.length < 6) {
         context.addIssue({
           code: "custom",
-          path: ["nisn"],
-          message: "NISN harus terdiri dari 10 digit.",
+          path: ["identityNumber"],
+          message: "Personal Number minimal 6 karakter.",
         });
       }
-    } else if (data.identityNumber.length < 6) {
-      context.addIssue({
-        code: "custom",
-        path: ["identityNumber"],
-        message: "Personal Number minimal 6 karakter.",
-      });
+      if (!data.country) {
+        context.addIssue({
+          code: "custom",
+          path: ["country"],
+          message: "Negara asal wajib dipilih.",
+        });
+      }
     }
   });
 
@@ -45,7 +48,6 @@ export const addressDataSchema = z
     city: z.string(),
     province: z.string(),
     postalCode: z.string(),
-    country: z.string(),
     fullAddress: z.string(),
   })
   .superRefine((data, context) => {
@@ -58,13 +60,6 @@ export const addressDataSchema = z
     }
 
     if (data.citizenship === "WNA") {
-      if (!data.country) {
-        context.addIssue({
-          code: "custom",
-          path: ["country"],
-          message: "Negara wajib dipilih.",
-        });
-      }
       if (data.fullAddress.trim().length < 10) {
         context.addIssue({
           code: "custom",
@@ -75,8 +70,9 @@ export const addressDataSchema = z
     }
   });
 
-export const educationDataSchema = z
+const educationDataBaseSchema = z
   .object({
+    nisn: z.string().trim(),
     major: z.string().trim().min(2, "Jurusan wajib diisi."),
     graduationYear: z
       .string()
@@ -103,10 +99,25 @@ export const educationDataSchema = z
     }
   });
 
-export const parentDataSchema = z.object({
-  fatherName: z.string().trim().min(3, "Nama ayah minimal 3 karakter."),
-  motherName: z.string().trim().min(3, "Nama ibu minimal 3 karakter."),
-});
+export function createEducationDataSchema(citizenship: Citizenship) {
+  return educationDataBaseSchema.superRefine((data, context) => {
+    if (citizenship === "WNI" && !/^\d{10}$/.test(data.nisn)) {
+      context.addIssue({
+        code: "custom",
+        path: ["nisn"],
+        message: "NISN harus terdiri dari 10 digit.",
+      });
+    }
+
+    if (citizenship === "WNA" && data.nisn && !/^\d{10}$/.test(data.nisn)) {
+      context.addIssue({
+        code: "custom",
+        path: ["nisn"],
+        message: "NISN harus terdiri dari 10 digit jika diisi.",
+      });
+    }
+  });
+}
 
 export const declarationSchema = z.object({
   declaration: z.boolean().refine((value) => value, {
@@ -117,8 +128,8 @@ export const declarationSchema = z.object({
 export const applicationFormDraftSchema = z.object({
   personal: z.object({
     citizenship: z.enum(["WNI", "WNA"]).default("WNI"),
+    country: z.string().default(""),
     identityNumber: z.string().default(""),
-    nisn: z.string().default(""),
     fullName: z.string().default(""),
     birthPlace: z.string().default(""),
     birthDate: z.string().default(""),
@@ -132,10 +143,10 @@ export const applicationFormDraftSchema = z.object({
     city: z.string().default(""),
     province: z.string().default(""),
     postalCode: z.string().default(""),
-    country: z.string().default(""),
     fullAddress: z.string().default(""),
   }),
   education: z.object({
+    nisn: z.string().default(""),
     major: z.string().default(""),
     graduationYear: z.string().default(""),
     npsn: z.string().default(""),
@@ -143,15 +154,18 @@ export const applicationFormDraftSchema = z.object({
     schoolAddress: z.string().default(""),
     manualSchool: z.boolean().default(false),
   }),
-  parents: z.object({
-    fatherName: z.string().default(""),
-    motherName: z.string().default(""),
-  }),
-  lastStep: z.number().int().min(1).max(5).default(1),
+  lastStep: z
+    .number()
+    .int()
+    .min(1)
+    .max(5)
+    .transform((value) => Math.min(value, 4))
+    .default(1),
   updatedAt: z.string().nullable().default(null),
 });
 
 export const applicationSubmissionSchema = z.object({
+  applicantNumber: z.string().min(1).default("PMB-2026-001842"),
   status: z.literal("Menunggu Verifikasi Administrasi"),
   submittedAt: z.string().min(1),
   submissionNumber: z.string().min(1),
@@ -159,6 +173,5 @@ export const applicationSubmissionSchema = z.object({
 
 export type PersonalDataFormValues = z.input<typeof personalDataSchema>;
 export type AddressDataFormValues = z.input<typeof addressDataSchema>;
-export type EducationDataFormValues = z.input<typeof educationDataSchema>;
-export type ParentDataFormValues = z.input<typeof parentDataSchema>;
+export type EducationDataFormValues = z.input<typeof educationDataBaseSchema>;
 export type DeclarationFormValues = z.input<typeof declarationSchema>;

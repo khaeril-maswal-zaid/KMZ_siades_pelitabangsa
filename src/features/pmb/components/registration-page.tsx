@@ -5,30 +5,22 @@ import {
   AtSign,
   Eye,
   EyeOff,
-  KeyRound,
   LockKeyhole,
   Phone,
   UserRound,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { PmbFlowShell } from "@/features/pmb/components/pmb-flow-shell";
 import { SelectionSummaryCard } from "@/features/pmb/components/selection-summary-card";
 import { usePmbRegistration } from "@/features/pmb/context/pmb-registration-provider";
-import { usePmbLanding } from "@/features/pmb/hooks/use-pmb-landing";
 import { useRegisterApplicant } from "@/features/pmb/hooks/use-register-applicant";
 import {
   registrationFormSchema,
   type RegistrationFormValues,
 } from "@/features/pmb/schemas/registration.schema";
-import {
-  getFaculties,
-  getPrograms,
-  getStudyLevels,
-  resolveStudySelection,
-} from "@/features/pmb/utils/study-selection";
 import { auth } from "@/lib/auth";
 
 const inputClassName =
@@ -36,13 +28,7 @@ const inputClassName =
 
 export function RegistrationPage() {
   const router = useRouter();
-  const { data } = usePmbLanding();
-  const {
-    selection,
-    isReady,
-    setSelection,
-    completeRegistration,
-  } = usePmbRegistration();
+  const { selection, isReady, completeRegistration } = usePmbRegistration();
   const registerApplicant = useRegisterApplicant();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
@@ -71,19 +57,6 @@ export function RegistrationPage() {
     }
   }, [isReady, router, selection]);
 
-  const levels = useMemo(() => (data ? getStudyLevels(data) : []), [data]);
-  const faculties = useMemo(
-    () => (data && selection ? getFaculties(data, selection.level) : []),
-    [data, selection],
-  );
-  const programs = useMemo(
-    () =>
-      data && selection
-        ? getPrograms(data, selection.level, selection.faculty)
-        : [],
-    [data, selection],
-  );
-
   const password = useWatch({ control, name: "password" });
   const passwordScore = [
     password.length >= 8,
@@ -91,48 +64,6 @@ export function RegistrationPage() {
     /\d/.test(password),
     /[^A-Za-z0-9]/.test(password),
   ].filter(Boolean).length;
-
-  function updateLevel(level: string) {
-    if (!data || !selection) {
-      return;
-    }
-
-    const faculty = getFaculties(data, level)[0];
-    const program = faculty ? getPrograms(data, level, faculty)[0] : null;
-    const nextSelection = program
-      ? resolveStudySelection(data, program.id)
-      : null;
-
-    if (nextSelection) {
-      setSelection(nextSelection);
-    }
-  }
-
-  function updateFaculty(faculty: string) {
-    if (!data || !selection) {
-      return;
-    }
-
-    const program = getPrograms(data, selection.level, faculty)[0];
-    const nextSelection = program
-      ? resolveStudySelection(data, program.id)
-      : null;
-
-    if (nextSelection) {
-      setSelection(nextSelection);
-    }
-  }
-
-  function updateProgram(programId: string) {
-    if (!data) {
-      return;
-    }
-
-    const nextSelection = resolveStudySelection(data, programId);
-    if (nextSelection) {
-      setSelection(nextSelection);
-    }
-  }
 
   async function onSubmit(values: RegistrationFormValues) {
     if (!selection) {
@@ -161,7 +92,7 @@ export function RegistrationPage() {
     }
   }
 
-  if (!data || !isReady || !selection) {
+  if (!isReady || !selection) {
     return (
       <div className="grid min-h-screen place-items-center bg-[#f5f8fd]">
         <div className="size-9 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />
@@ -174,7 +105,7 @@ export function RegistrationPage() {
       currentStep={2}
       eyebrow="Tahap 2 dari 5"
       title="Buat akun pendaftaranmu."
-      description="Pastikan pilihan studi sudah benar, lalu isi data akun yang aktif agar seluruh informasi PMB dapat kami sampaikan."
+      description="Isi data akun yang aktif agar seluruh informasi dan progres PMB dapat kamu pantau dengan aman."
     >
       <section className="mx-auto grid max-w-[1180px] gap-8 px-5 py-10 sm:px-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:px-10">
         <form
@@ -183,52 +114,6 @@ export function RegistrationPage() {
           className="space-y-7"
           noValidate
         >
-          <div className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-[0_14px_45px_rgba(30,64,110,0.06)] sm:p-7">
-            <div className="flex items-start gap-4">
-              <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-blue-50 text-blue-700">
-                <KeyRound className="size-5" />
-              </span>
-              <div>
-                <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-blue-600">
-                  Pilihan studi
-                </p>
-                <h2 className="mt-1.5 text-xl font-bold tracking-[-0.025em] text-slate-950">
-                  Periksa kembali program pilihanmu.
-                </h2>
-                <p className="mt-1.5 text-sm leading-6 text-slate-500">
-                  Pilihan masih dapat diperbarui sebelum akun dibuat.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-6 grid gap-4 sm:grid-cols-3">
-              <SelectField
-                label="Jenjang"
-                value={selection.level}
-                onChange={updateLevel}
-                options={levels.map((item) => ({ value: item, label: item }))}
-              />
-              <SelectField
-                label="Fakultas"
-                value={selection.faculty}
-                onChange={updateFaculty}
-                options={faculties.map((item) => ({
-                  value: item,
-                  label: item,
-                }))}
-              />
-              <SelectField
-                label="Program Studi"
-                value={selection.programId}
-                onChange={updateProgram}
-                options={programs.map((item) => ({
-                  value: item.id,
-                  label: item.name,
-                }))}
-              />
-            </div>
-          </div>
-
           <div className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-[0_14px_45px_rgba(30,64,110,0.06)] sm:p-7">
             <div className="flex items-start gap-4">
               <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-cyan-50 text-cyan-700">
@@ -371,35 +256,6 @@ export function RegistrationPage() {
         </div>
       </section>
     </PmbFlowShell>
-  );
-}
-
-function SelectField({
-  label,
-  value,
-  onChange,
-  options,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  options: Array<{ value: string; label: string }>;
-}) {
-  return (
-    <label className="space-y-2">
-      <span className="text-xs font-bold text-slate-700">{label}</span>
-      <select
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className={`${inputClassName} cursor-pointer`}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
   );
 }
 

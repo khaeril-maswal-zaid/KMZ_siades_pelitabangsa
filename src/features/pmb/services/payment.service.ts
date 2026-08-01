@@ -41,12 +41,12 @@ export async function generateVirtualAccount(
     const method = paymentMethodsMock.find(
       (item) => item.id === payload.bankId,
     );
-    const applicantDigits = payload.applicantNumber.replace(/\D/g, "").slice(-9);
+    const accountDigits = payload.accountId.replace(/\D/g, "").slice(-9);
     const generatedAt = new Date();
     const expiresAt = new Date(generatedAt.getTime() + 24 * 60 * 60 * 1000);
 
     return {
-      number: `${virtualAccountPrefixes[payload.bankId]}${applicantDigits}`,
+      number: `${virtualAccountPrefixes[payload.bankId]}${accountDigits}`,
       bankId: payload.bankId,
       bankName: method?.shortName ?? payload.bankId.toUpperCase(),
       amount: payload.amount,

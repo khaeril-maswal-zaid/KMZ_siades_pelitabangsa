@@ -3,7 +3,6 @@ import {
   Building2,
   CalendarDays,
   GraduationCap,
-  IdCard,
   ReceiptText,
   UserRound,
 } from "lucide-react";
@@ -25,11 +24,6 @@ export function PaymentSummaryCard({
   paid: boolean;
 }) {
   const items = [
-    {
-      label: "Nomor Pendaftaran",
-      value: applicant.applicantNumber,
-      icon: IdCard,
-    },
     { label: "Nama Camaba", value: applicant.fullName, icon: UserRound },
     { label: "Gelombang", value: selection.waveName, icon: CalendarDays },
     { label: "Jenjang", value: selection.level, icon: GraduationCap },

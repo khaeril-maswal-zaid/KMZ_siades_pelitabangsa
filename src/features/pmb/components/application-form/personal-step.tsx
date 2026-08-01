@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarDays, Fingerprint, UserRound } from "lucide-react";
+import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import {
   FormControl,
@@ -9,6 +10,7 @@ import {
   formInputClassName,
 } from "@/features/pmb/components/application-form/form-controls";
 import {
+  countryOptionsMock,
   religionOptionsMock,
 } from "@/features/pmb/mocks/application-form.mock";
 import {
@@ -32,6 +34,7 @@ export function PersonalStep({
     register,
     handleSubmit,
     control,
+    setValue,
     formState: { errors },
   } = useForm<PersonalDataFormValues>({
     resolver: zodResolver(personalDataSchema),
@@ -43,6 +46,16 @@ export function PersonalStep({
     },
   });
   const citizenship = useWatch({ control, name: "citizenship" });
+  const country = useWatch({ control, name: "country" });
+
+  useEffect(() => {
+    if (citizenship === "WNI" && country !== "Indonesia") {
+      setValue("country", "Indonesia", { shouldValidate: true });
+    }
+    if (citizenship === "WNA" && country === "Indonesia") {
+      setValue("country", "", { shouldValidate: true });
+    }
+  }, [citizenship, country, setValue]);
 
   return (
     <form onSubmit={handleSubmit((values) => onNext(values))} noValidate>
@@ -84,6 +97,25 @@ export function PersonalStep({
           </FormControl>
         </div>
 
+        {citizenship === "WNA" && (
+          <div className="sm:col-span-2">
+            <FormControl
+              label="Negara asal"
+              error={errors.country?.message}
+              helper="Pilih negara sesuai dokumen kewarganegaraan."
+            >
+              <select {...register("country")} className={formInputClassName}>
+                <option value="">Pilih negara asal</option>
+                {countryOptionsMock.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </FormControl>
+          </div>
+        )}
+
         <FormControl
           label={citizenship === "WNI" ? "NIK" : "Personal Number"}
           error={errors.identityNumber?.message}
@@ -106,18 +138,6 @@ export function PersonalStep({
               }
             />
           </div>
-        </FormControl>
-
-        <FormControl
-          label={citizenship === "WNI" ? "NISN" : "NISN (jika tersedia)"}
-          error={errors.nisn?.message}
-        >
-          <input
-            {...register("nisn")}
-            inputMode="numeric"
-            className={formInputClassName}
-            placeholder="10 digit NISN"
-          />
         </FormControl>
 
         <div className="sm:col-span-2">

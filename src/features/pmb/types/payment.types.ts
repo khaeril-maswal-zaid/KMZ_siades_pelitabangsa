@@ -38,7 +38,7 @@ export type PaymentState = {
 };
 
 export type GenerateVirtualAccountPayload = {
-  applicantNumber: string;
+  accountId: string;
   bankId: PaymentBankId;
   amount: number;
 };

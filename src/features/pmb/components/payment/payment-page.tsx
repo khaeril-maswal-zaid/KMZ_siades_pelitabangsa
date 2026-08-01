@@ -86,12 +86,12 @@ export function PaymentPage() {
     if (!applicant || !selection) {
       return;
     }
-    const applicantNumber = applicant.applicantNumber;
+    const accountId = applicant.accountId;
     const amount = selection.registrationFee;
 
     try {
       const virtualAccount = await generateVirtualAccount.mutateAsync({
-        applicantNumber,
+        accountId,
         bankId,
         amount,
       });

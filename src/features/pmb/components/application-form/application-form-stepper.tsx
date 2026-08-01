@@ -4,7 +4,6 @@ const steps = [
   "Data Diri",
   "Alamat",
   "Pendidikan",
-  "Orang Tua",
   "Konfirmasi",
 ];
 
@@ -15,7 +14,7 @@ export function ApplicationFormStepper({
 }) {
   return (
     <ol
-      className="grid grid-cols-5"
+      className="grid grid-cols-4"
       aria-label="Tahapan formulir pendaftaran"
     >
       {steps.map((label, index) => {

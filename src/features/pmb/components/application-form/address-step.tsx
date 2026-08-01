@@ -9,7 +9,7 @@ import {
   Search,
 } from "lucide-react";
 import { useDeferredValue, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import {
   FormControl,
   FormStepActions,
@@ -17,7 +17,6 @@ import {
 } from "@/features/pmb/components/application-form/form-controls";
 import { StepHeading } from "@/features/pmb/components/application-form/personal-step";
 import { useVillageSearch } from "@/features/pmb/hooks/use-application-form";
-import { countryOptionsMock } from "@/features/pmb/mocks/application-form.mock";
 import {
   addressDataSchema,
   type AddressDataFormValues,
@@ -48,6 +47,7 @@ export function AddressStep({
   const {
     register,
     handleSubmit,
+    control,
     getValues,
     setValue,
     formState: { errors },
@@ -60,6 +60,12 @@ export function AddressStep({
       ...defaultValues,
     },
   });
+  const selectedVillageId = useWatch({ control, name: "villageId" });
+  const selectedVillageName = useWatch({ control, name: "villageName" });
+  const selectedDistrict = useWatch({ control, name: "district" });
+  const selectedCity = useWatch({ control, name: "city" });
+  const selectedProvince = useWatch({ control, name: "province" });
+  const selectedPostalCode = useWatch({ control, name: "postalCode" });
 
   function selectVillage(village: VillageOption) {
     setSearchQuery(village.name);
@@ -100,12 +106,18 @@ export function AddressStep({
         description={
           citizenship === "WNI"
             ? "Cari desa atau kelurahan agar wilayah administratif terisi otomatis."
-            : "Isi negara asal dan alamat lengkap sesuai dokumen resmi."
+            : "Isi alamat lengkap di negara asal sesuai dokumen resmi."
         }
       />
 
       {citizenship === "WNI" ? (
         <div className="mt-7 grid gap-5 sm:grid-cols-2">
+          <input type="hidden" {...register("villageId")} />
+          <input type="hidden" {...register("villageName")} />
+          <input type="hidden" {...register("district")} />
+          <input type="hidden" {...register("city")} />
+          <input type="hidden" {...register("province")} />
+          <input type="hidden" {...register("postalCode")} />
           <div className="relative sm:col-span-2">
             <FormControl
               label="Desa/Kelurahan"
@@ -127,7 +139,9 @@ export function AddressStep({
               </div>
             </FormControl>
 
-            {searchQuery.trim().length >= 2 && villages.length > 0 && (
+            {!selectedVillageId &&
+              searchQuery.trim().length >= 2 &&
+              villages.length > 0 && (
               <div className="absolute left-0 right-0 top-[76px] z-20 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_18px_45px_rgba(15,23,42,0.14)]">
                 {villages.map((village) => (
                   <button
@@ -148,54 +162,37 @@ export function AddressStep({
                   </button>
                 ))}
               </div>
-            )}
+              )}
           </div>
 
-          <FormControl label="Kecamatan">
-            <input
-              {...register("district")}
-              readOnly
-              className={formInputClassName}
-              placeholder="Terisi otomatis"
-            />
-          </FormControl>
-          <FormControl label="Kabupaten/Kota">
-            <input
-              {...register("city")}
-              readOnly
-              className={formInputClassName}
-              placeholder="Terisi otomatis"
-            />
-          </FormControl>
-          <FormControl label="Provinsi">
-            <input
-              {...register("province")}
-              readOnly
-              className={formInputClassName}
-              placeholder="Terisi otomatis"
-            />
-          </FormControl>
-          <FormControl label="Kode Pos">
-            <input
-              {...register("postalCode")}
-              readOnly
-              className={formInputClassName}
-              placeholder="Terisi otomatis"
-            />
-          </FormControl>
+          {selectedVillageId && (
+            <div className="sm:col-span-2">
+              <div className="rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-4">
+                <div className="flex items-start gap-3">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white text-emerald-600 shadow-sm">
+                    <Check className="size-4" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-bold text-emerald-900">
+                      Wilayah ditemukan
+                    </p>
+                    <p className="mt-1 text-sm font-extrabold text-slate-900">
+                      {selectedVillageName}
+                    </p>
+                  </div>
+                </div>
+                <dl className="mt-4 grid gap-3 border-t border-emerald-100 pt-4 sm:grid-cols-2">
+                  <LocationDetail label="Kecamatan" value={selectedDistrict} />
+                  <LocationDetail label="Kabupaten/Kota" value={selectedCity} />
+                  <LocationDetail label="Provinsi" value={selectedProvince} />
+                  <LocationDetail label="Kode Pos" value={selectedPostalCode} />
+                </dl>
+              </div>
+            </div>
+          )}
         </div>
       ) : (
         <div className="mt-7 grid gap-5">
-          <FormControl label="Negara" error={errors.country?.message}>
-            <select {...register("country")} className={formInputClassName}>
-              <option value="">Pilih negara</option>
-              {countryOptionsMock.map((country) => (
-                <option key={country} value={country}>
-                  {country}
-                </option>
-              ))}
-            </select>
-          </FormControl>
           <FormControl
             label="Alamat lengkap"
             error={errors.fullAddress?.message}
@@ -225,7 +222,17 @@ function toAddressData(values: AddressDataFormValues): AddressData {
     city: values.city,
     province: values.province,
     postalCode: values.postalCode,
-    country: values.country,
     fullAddress: values.fullAddress,
   };
+}
+
+function LocationDetail({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-[10px] font-bold uppercase tracking-wide text-emerald-700/70">
+        {label}
+      </dt>
+      <dd className="mt-1 text-xs font-bold text-slate-800">{value}</dd>
+    </div>
+  );
 }

@@ -65,16 +65,19 @@ export async function saveApplicationDraft(
 }
 
 export async function submitApplicationForm(payload: {
-  applicantNumber: string;
+  accountId: string;
   draft: ApplicationFormDraft;
 }): Promise<ApplicationSubmission> {
   if (isPmbMockMode()) {
     await new Promise((resolve) => setTimeout(resolve, 1_600));
     const submittedAt = new Date();
+    const registrationDigits = payload.accountId.replace(/\D/g, "").slice(-6);
+    const applicantNumber = `PMB-${submittedAt.getFullYear()}-${registrationDigits.padStart(6, "0")}`;
     return {
+      applicantNumber,
       status: "Menunggu Verifikasi Administrasi",
       submittedAt: submittedAt.toISOString(),
-      submissionNumber: `FORM-${payload.applicantNumber.replace("PMB-", "")}`,
+      submissionNumber: `FORM-${applicantNumber.replace("PMB-", "")}`,
     };
   }
 

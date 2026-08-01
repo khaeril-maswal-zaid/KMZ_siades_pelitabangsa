@@ -19,7 +19,8 @@ export type RegistrationPayload = {
 };
 
 export type ApplicantSession = {
-  applicantNumber: string;
+  accountId: string;
+  applicantNumber: string | null;
   fullName: string;
   email: string;
   whatsapp: string;

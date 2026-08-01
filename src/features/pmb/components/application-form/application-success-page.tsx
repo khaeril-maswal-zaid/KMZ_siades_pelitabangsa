@@ -67,7 +67,7 @@ export function ApplicationSuccessPage() {
               <SuccessDetail
                 icon={<IdCard className="size-5" />}
                 label="Nomor Pendaftaran"
-                value={applicant.applicantNumber}
+                value={applicant.applicantNumber ?? formSubmission.applicantNumber}
               />
               <SuccessDetail
                 icon={<FileCheck2 className="size-5" />}

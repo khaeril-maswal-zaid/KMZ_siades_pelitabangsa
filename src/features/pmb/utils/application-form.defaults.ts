@@ -10,8 +10,8 @@ export const emptyPaymentState: PaymentState = {
 export const emptyApplicationFormDraft: ApplicationFormDraft = {
   personal: {
     citizenship: "WNI",
+    country: "Indonesia",
     identityNumber: "",
-    nisn: "",
     fullName: "",
     birthPlace: "",
     birthDate: "",
@@ -25,20 +25,16 @@ export const emptyApplicationFormDraft: ApplicationFormDraft = {
     city: "",
     province: "",
     postalCode: "",
-    country: "",
     fullAddress: "",
   },
   education: {
+    nisn: "",
     major: "",
     graduationYear: "",
     npsn: "",
     schoolName: "",
     schoolAddress: "",
     manualSchool: false,
-  },
-  parents: {
-    fatherName: "",
-    motherName: "",
   },
   lastStep: 1,
   updatedAt: null,

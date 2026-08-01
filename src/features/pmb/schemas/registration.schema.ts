@@ -50,7 +50,8 @@ export const studySelectionSchema = z.object({
 });
 
 export const applicantSessionSchema = z.object({
-  applicantNumber: z.string().min(1),
+  accountId: z.string().min(1).default("CAM-ACCOUNT-MIGRATED"),
+  applicantNumber: z.string().min(1).nullable().default(null),
   fullName: z.string().min(1),
   email: z.email(),
   whatsapp: z.string().min(1),

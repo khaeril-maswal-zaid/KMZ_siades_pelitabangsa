@@ -74,6 +74,9 @@ export const religionOptionsMock = [
 ];
 
 export const countryOptionsMock = [
+  "Arab Saudi",
+  "Australia",
+  "Bangladesh",
   "Malaysia",
   "Singapura",
   "Brunei Darussalam",
@@ -81,6 +84,17 @@ export const countryOptionsMock = [
   "Filipina",
   "Vietnam",
   "Timor-Leste",
-  "Australia",
+  "China",
+  "India",
+  "Jepang",
+  "Kamboja",
+  "Korea Selatan",
+  "Laos",
+  "Myanmar",
+  "Pakistan",
+  "Papua Nugini",
+  "Uni Emirat Arab",
+  "Amerika Serikat",
+  "Britania Raya",
   "Lainnya",
 ];

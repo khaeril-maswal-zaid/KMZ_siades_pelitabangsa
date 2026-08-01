@@ -4,7 +4,7 @@ import { ProgramSelectionPage } from "@/features/pmb/components/program-selectio
 export const metadata: Metadata = {
   title: "Pilih Program Studi | PMB Universitas Arunika",
   description:
-    "Pilih jenjang, fakultas, dan program studi untuk memulai pendaftaran mahasiswa baru.",
+    "Konfirmasi program studi untuk memulai pendaftaran mahasiswa baru.",
 };
 
 export default async function ChooseProgramPage({

@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   BadgeCheck,
   BookOpen,
-  HeartHandshake,
   LoaderCircle,
   MapPin,
   Send,
@@ -56,7 +55,7 @@ export function ConfirmationStep({
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <StepHeading
         icon={<BadgeCheck className="size-5" />}
-        eyebrow="Langkah 5"
+        eyebrow="Langkah 4"
         title="Konfirmasi data"
         description="Periksa kembali seluruh data sebelum formulir dikirim untuk verifikasi administrasi."
       />
@@ -71,7 +70,7 @@ export function ConfirmationStep({
               isWni ? "NIK" : "Personal Number",
               draft.personal.identityNumber,
             ],
-            ["NISN", draft.personal.nisn || "-"],
+            ...(!isWni ? [["Negara Asal", draft.personal.country]] : []),
             ["Nama Lengkap", draft.personal.fullName],
             ["Tempat, Tanggal Lahir", `${draft.personal.birthPlace}, ${formattedBirthDate}`],
             ["Jenis Kelamin", draft.personal.gender],
@@ -91,7 +90,6 @@ export function ConfirmationStep({
                   ["Kode Pos", draft.address.postalCode],
                 ]
               : [
-                  ["Negara", draft.address.country],
                   ["Alamat Lengkap", draft.address.fullAddress],
                 ]
           }
@@ -100,19 +98,12 @@ export function ConfirmationStep({
           icon={<BookOpen className="size-4" />}
           title="Data Pendidikan"
           items={[
+            ["NISN", draft.education.nisn || "-"],
             ["Jurusan", draft.education.major],
             ["Tahun Lulus", draft.education.graduationYear],
             ["NPSN", draft.education.npsn],
             ["Nama Sekolah", draft.education.schoolName],
             ["Alamat Sekolah", draft.education.schoolAddress],
-          ]}
-        />
-        <SummarySection
-          icon={<HeartHandshake className="size-4" />}
-          title="Data Orang Tua"
-          items={[
-            ["Nama Ayah", draft.parents.fatherName],
-            ["Nama Ibu", draft.parents.motherName],
           ]}
         />
       </div>
@@ -149,15 +140,15 @@ export function ConfirmationStep({
         <button
           type="button"
           onClick={onBack}
-          disabled={isSubmitting || !declaration}
+          disabled={isSubmitting}
           className="min-h-11 rounded-xl px-5 text-sm font-bold text-slate-500 transition-colors hover:bg-slate-50 hover:text-blue-700 disabled:opacity-50"
         >
           Kembali
         </button>
         <button
           type="submit"
-          disabled={isSubmitting}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-blue-600 px-6 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition-all hover:-translate-y-0.5 hover:bg-blue-700 disabled:cursor-wait disabled:bg-blue-400 disabled:hover:translate-y-0"
+          disabled={isSubmitting || !declaration}
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-blue-600 px-6 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition-all hover:-translate-y-0.5 hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:hover:translate-y-0"
         >
           {isSubmitting ? (
             <>

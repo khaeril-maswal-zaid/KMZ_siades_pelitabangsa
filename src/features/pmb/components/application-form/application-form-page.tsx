@@ -15,7 +15,6 @@ import { AddressStep } from "@/features/pmb/components/application-form/address-
 import { ApplicationFormStepper } from "@/features/pmb/components/application-form/application-form-stepper";
 import { ConfirmationStep } from "@/features/pmb/components/application-form/confirmation-step";
 import { EducationStep } from "@/features/pmb/components/application-form/education-step";
-import { ParentsStep } from "@/features/pmb/components/application-form/parents-step";
 import { PersonalStep } from "@/features/pmb/components/application-form/personal-step";
 import { PmbFlowShell } from "@/features/pmb/components/pmb-flow-shell";
 import { usePmbRegistration } from "@/features/pmb/context/pmb-registration-provider";
@@ -27,7 +26,6 @@ import type {
   AddressData,
   ApplicationFormDraft,
   EducationData,
-  ParentData,
   PersonalData,
 } from "@/features/pmb/types/application-form.types";
 
@@ -101,8 +99,7 @@ function ApplicationFormWorkspace() {
   if (!selection || !applicant) {
     return null;
   }
-  const applicantNumber = applicant.applicantNumber;
-
+  const accountId = applicant.accountId;
   async function persistDraft(
     nextStep: number,
     nextDraft: ApplicationFormDraft,
@@ -133,14 +130,10 @@ function ApplicationFormWorkspace() {
     void persistDraft(nextStep, { ...formDraft, education: values });
   }
 
-  function saveParents(values: ParentData, nextStep: number) {
-    void persistDraft(nextStep, { ...formDraft, parents: values });
-  }
-
   async function handleSubmit() {
     try {
       const submission = await submitForm.mutateAsync({
-        applicantNumber,
+        accountId,
         draft: formDraft,
       });
       submitApplication(submission);
@@ -184,6 +177,7 @@ function ApplicationFormWorkspace() {
             )}
             {currentStep === 3 && (
               <EducationStep
+                citizenship={formDraft.personal.citizenship}
                 defaultValues={formDraft.education}
                 onNext={(values) => saveEducation(values, 4)}
                 onBack={(values) => saveEducation(values, 2)}
@@ -191,17 +185,9 @@ function ApplicationFormWorkspace() {
               />
             )}
             {currentStep === 4 && (
-              <ParentsStep
-                defaultValues={formDraft.parents}
-                onNext={(values) => saveParents(values, 5)}
-                onBack={(values) => saveParents(values, 3)}
-                isSaving={saveDraft.isPending}
-              />
-            )}
-            {currentStep === 5 && (
               <ConfirmationStep
                 draft={formDraft}
-                onBack={() => void persistDraft(4, formDraft)}
+                onBack={() => void persistDraft(3, formDraft)}
                 onSubmit={() => void handleSubmit()}
                 isSubmitting={submitForm.isPending}
               />
@@ -222,8 +208,8 @@ function ApplicationFormWorkspace() {
             <div className="space-y-4 p-5">
               <SidebarDetail
                 icon={<IdCard className="size-4" />}
-                label="Nomor Pendaftaran"
-                value={applicant.applicantNumber}
+                label="Akun Camaba"
+                value={applicant.email}
               />
               <SidebarDetail
                 icon={<GraduationCap className="size-4" />}
