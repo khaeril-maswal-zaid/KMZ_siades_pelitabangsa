@@ -75,7 +75,7 @@ export async function submitApplicationForm(payload: {
     const applicantNumber = `PMB-${submittedAt.getFullYear()}-${registrationDigits.padStart(6, "0")}`;
     return {
       applicantNumber,
-      status: "Menunggu Verifikasi Administrasi",
+      status: "Jadwal Seleksi Tes Potensi Akademik",
       submittedAt: submittedAt.toISOString(),
       submissionNumber: `FORM-${applicantNumber.replace("PMB-", "")}`,
     };

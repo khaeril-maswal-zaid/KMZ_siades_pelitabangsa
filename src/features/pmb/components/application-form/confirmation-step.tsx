@@ -57,7 +57,7 @@ export function ConfirmationStep({
         icon={<BadgeCheck className="size-5" />}
         eyebrow="Langkah 4"
         title="Konfirmasi data"
-        description="Periksa kembali seluruh data sebelum formulir dikirim untuk verifikasi administrasi."
+        description="Periksa kembali seluruh data sebelum formulir dikirim dan jadwal Seleksi Tes Potensi Akademik diterbitkan."
       />
 
       <div className="mt-7 grid gap-4">
@@ -124,7 +124,7 @@ export function ConfirmationStep({
           </span>
           <span className="mt-1 block text-xs leading-5 text-slate-500">
             Data akan digunakan dalam proses penerimaan mahasiswa baru dan
-            verifikasi administrasi.
+            penjadwalan Seleksi Tes Potensi Akademik.
           </span>
           {errors.declaration && (
             <span className="mt-1 block text-xs font-medium text-rose-600">

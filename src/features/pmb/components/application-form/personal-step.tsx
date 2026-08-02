@@ -130,6 +130,7 @@ export function PersonalStep({
             <input
               {...register("identityNumber")}
               inputMode={citizenship === "WNI" ? "numeric" : "text"}
+              maxLength={citizenship === "WNI" ? 16 : undefined}
               className={`${formInputClassName} pl-11`}
               placeholder={
                 citizenship === "WNI" ? "3273xxxxxxxxxxxx" : "Personal Number"

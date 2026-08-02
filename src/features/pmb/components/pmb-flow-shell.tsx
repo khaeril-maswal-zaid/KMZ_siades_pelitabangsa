@@ -1,11 +1,21 @@
 "use client";
 
-import { Headphones, ShieldCheck } from "lucide-react";
+import {
+  ArrowUp,
+  Headphones,
+  LogOut,
+  MessageCircleMore,
+  ShieldCheck,
+} from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { CampusLogo } from "@/features/pmb/components/campus-logo";
+import { PmbSiteFooter } from "@/features/pmb/components/pmb-site-footer";
 import { RegistrationProgress } from "@/features/pmb/components/registration-progress";
 import { usePmbLanding } from "@/features/pmb/hooks/use-pmb-landing";
+import { auth } from "@/lib/auth";
 
 type PmbFlowShellProps = {
   currentStep: 1 | 2 | 3 | 4 | 5;
@@ -13,6 +23,7 @@ type PmbFlowShellProps = {
   title: string;
   description: string;
   children: ReactNode;
+  authenticatedArea?: boolean;
 };
 
 export function PmbFlowShell({
@@ -21,8 +32,16 @@ export function PmbFlowShell({
   title,
   description,
   children,
+  authenticatedArea = false,
 }: PmbFlowShellProps) {
   const { data } = usePmbLanding();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (authenticatedArea && !auth.isAuthenticated()) {
+      router.replace("/pendaftaran/login");
+    }
+  }, [authenticatedArea, router]);
 
   if (!data) {
     return (
@@ -30,6 +49,17 @@ export function PmbFlowShell({
         <div className="size-9 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />
       </div>
     );
+  }
+
+  const helpUrl = `${data.campus.contact.whatsappUrl}${
+    data.campus.contact.whatsappUrl.includes("?") ? "&" : "?"
+  }text=${encodeURIComponent(
+    "Halo Admin PMB, saya butuh bantuan terkait pendaftaran.",
+  )}`;
+
+  function handleLogout() {
+    auth.removeToken();
+    router.push("/pendaftaran/login");
   }
 
   return (
@@ -43,14 +73,26 @@ export function PmbFlowShell({
           >
             <CampusLogo campus={data.campus} />
           </Link>
-          <a
-            href={data.campus.contact.whatsappUrl}
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-bold text-slate-600 transition-colors hover:border-blue-200 hover:text-blue-700 sm:px-4 sm:text-sm"
-          >
-            <Headphones className="size-4 text-blue-600" />
-            <span className="hidden sm:inline">Butuh bantuan?</span>
-            <span className="sm:hidden">Bantuan</span>
-          </a>
+          {authenticatedArea ? (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-bold text-slate-600 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 sm:px-4 sm:text-sm"
+              >
+                <LogOut className="size-4" />
+                Logout
+              </button>
+            </div>
+          ) : (
+            <Link
+              href="/pendaftaran/login"
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition-all hover:-translate-y-0.5 hover:bg-blue-700 sm:px-5"
+            >
+              Login
+              <ArrowUp className="hidden size-4 sm:block" />
+            </Link>
+          )}
         </div>
       </header>
 
@@ -78,6 +120,17 @@ export function PmbFlowShell({
 
         {children}
       </main>
+      <>
+        <PmbSiteFooter campus={data.campus} />
+        <a
+          href={helpUrl}
+          className="fixed bottom-5 right-5 z-50 inline-flex min-h-13 items-center gap-3 rounded-full bg-emerald-500 px-4 text-sm font-extrabold text-white shadow-[0_18px_40px_rgba(16,185,129,0.34)] transition-all hover:-translate-y-0.5 hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+          aria-label="Butuh bantuan via WhatsApp"
+        >
+          <MessageCircleMore className="size-5" />
+          <span className="hidden sm:inline">Butuh Bantuan?</span>
+        </a>
+      </>
     </div>
   );
 }

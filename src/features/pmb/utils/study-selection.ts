@@ -3,7 +3,7 @@ import type { StudySelection } from "@/features/pmb/types/registration.types";
 
 const levelOrder = ["D3", "D4", "S1", "S2"];
 
-export function getStudyLevels(data: PmbLandingData) {
+export function getStudyLevels(data: Pick<PmbLandingData, "programs">) {
   return Array.from(new Set(data.programs.map((program) => program.level))).sort(
     (first, second) =>
       levelOrder.indexOf(first) - levelOrder.indexOf(second),

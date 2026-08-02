@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { ApplicationSuccessPage } from "@/features/pmb/components/application-form/application-success-page";
 
 export const metadata: Metadata = {
-  title: "Formulir Terkirim | PMB Universitas Arunika",
+  title: "Jadwal Seleksi | PMB Universitas Arunika",
   description:
-    "Formulir pendaftaran berhasil dikirim dan menunggu verifikasi administrasi.",
+    "Lihat jadwal Seleksi Tes Potensi Akademik setelah formulir pendaftaran terkirim.",
 };
 
 export default function Page() {

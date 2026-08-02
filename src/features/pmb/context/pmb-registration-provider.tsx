@@ -164,7 +164,7 @@ export function PmbRegistrationProvider({
             ? {
               ...current.applicant,
                 applicantNumber: formSubmission.applicantNumber,
-                status: "Menunggu Verifikasi Administrasi",
+                status: "Jadwal Seleksi Tes Potensi Akademik",
               }
             : current.applicant,
           formSubmission,

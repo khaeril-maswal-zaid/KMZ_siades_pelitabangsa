@@ -25,7 +25,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       auth.removeToken();
 
-      window.location.href = "/login";
+      window.location.href = "/pendaftaran/login";
     }
 
     return Promise.reject(error);

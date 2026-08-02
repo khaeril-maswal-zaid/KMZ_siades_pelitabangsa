@@ -55,11 +55,11 @@ export function ApplicationFormPage() {
     if (!selection || !selection.studySystem || !selection.admissionPathId) {
       router.replace("/pendaftaran/pilih-program");
     } else if (!applicant) {
-      router.replace("/camaba/dashboard");
+      router.replace("/dashboard");
     } else if (!payment.receipt) {
-      router.replace("/camaba/pembayaran");
+      router.replace("/dashboard/pembayaran");
     } else if (formSubmission) {
-      router.replace("/camaba/formulir/berhasil");
+      router.replace("/dashboard/jadwal-seleksi");
     }
   }, [
     applicant,
@@ -144,7 +144,7 @@ function ApplicationFormWorkspace() {
       });
       submitApplication(submission);
       toast.success("Formulir pendaftaran berhasil dikirim.");
-      router.push("/camaba/formulir/berhasil");
+      router.push("/dashboard/jadwal-seleksi");
     } catch {
       toast.error("Formulir belum berhasil dikirim. Silakan coba kembali.");
     }
@@ -152,6 +152,7 @@ function ApplicationFormWorkspace() {
 
   return (
     <PmbFlowShell
+      authenticatedArea
       currentStep={5}
       eyebrow="Tahap 5 dari 5"
       title="Lengkapi formulir pendaftaran."
@@ -267,7 +268,7 @@ function ApplicationFormWorkspace() {
             </p>
             <button
               type="button"
-              onClick={() => router.push("/camaba/dashboard")}
+              onClick={() => router.push("/dashboard")}
               className="mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 transition-colors hover:border-blue-200 hover:text-blue-700"
             >
               <FileText className="size-3.5" />

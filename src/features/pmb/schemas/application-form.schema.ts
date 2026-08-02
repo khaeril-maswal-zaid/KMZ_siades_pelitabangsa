@@ -166,7 +166,12 @@ export const applicationFormDraftSchema = z.object({
 
 export const applicationSubmissionSchema = z.object({
   applicantNumber: z.string().min(1).default("PMB-2026-001842"),
-  status: z.literal("Menunggu Verifikasi Administrasi"),
+  status: z
+    .enum([
+      "Menunggu Verifikasi Administrasi",
+      "Jadwal Seleksi Tes Potensi Akademik",
+    ])
+    .transform(() => "Jadwal Seleksi Tes Potensi Akademik" as const),
   submittedAt: z.string().min(1),
   submissionNumber: z.string().min(1),
 });

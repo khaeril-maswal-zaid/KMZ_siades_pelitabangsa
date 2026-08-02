@@ -41,7 +41,7 @@ export type ApplicationFormDraft = {
 
 export type ApplicationSubmission = {
   applicantNumber: string;
-  status: "Menunggu Verifikasi Administrasi";
+  status: "Jadwal Seleksi Tes Potensi Akademik";
   submittedAt: string;
   submissionNumber: string;
 };

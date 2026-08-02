@@ -22,13 +22,13 @@ export function createPmbDashboardMock(
 
   return {
     applicationStatus: isSubmitted
-      ? "Menunggu Verifikasi Administrasi"
+      ? "Jadwal Seleksi Tes Potensi Akademik"
       : isPaid
         ? "Pembayaran Berhasil"
         : "Belum Melakukan Pembayaran",
     paymentStatus: isPaid ? "Pembayaran Berhasil" : "Menunggu Pembayaran",
     nextAction: isSubmitted
-      ? "Formulir telah diterima. Pantau dashboard untuk hasil verifikasi administrasi."
+      ? "Jadwal Seleksi Tes Potensi Akademik sudah tersedia. Lihat detail jadwal dan persiapan tes."
       : isPaid
         ? "Pembayaran terverifikasi. Lengkapi formulir pendaftaran untuk melanjutkan."
         : "Lakukan pembayaran biaya pendaftaran untuk membuka formulir lengkap.",
@@ -64,16 +64,10 @@ export function createPmbDashboardMock(
       status: isSubmitted ? "completed" : isPaid ? "current" : "upcoming",
     },
     {
-      id: "verification",
-      label: "Verifikasi",
-      description: "Tim PMB memeriksa data pendaftaran.",
+      id: "selection-schedule",
+      label: "Jadwal Seleksi",
+      description: "Jadwal Tes Potensi Akademik tersedia setelah formulir dikirim.",
       status: isSubmitted ? "current" : "upcoming",
-    },
-    {
-      id: "selection",
-      label: "Seleksi",
-      description: "Ikuti proses seleksi sesuai jadwal.",
-      status: "upcoming",
     },
     {
       id: "announcement",

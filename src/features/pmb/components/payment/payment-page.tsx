@@ -135,6 +135,7 @@ export function PaymentPage() {
 
   return (
     <PmbFlowShell
+      authenticatedArea
       currentStep={4}
       eyebrow="Tahap 4 dari 5"
       title="Selesaikan pembayaranmu."
@@ -292,7 +293,7 @@ export function PaymentPage() {
                 {isPaid ? (
                   <button
                     type="button"
-                    onClick={() => router.push("/camaba/formulir")}
+                    onClick={() => router.push("/dashboard/formulir")}
                     className="mt-7 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition-all hover:-translate-y-0.5 hover:bg-emerald-700 sm:w-auto"
                   >
                     Lanjutkan ke Formulir
@@ -346,7 +347,7 @@ export function PaymentPage() {
           />
           <button
             type="button"
-            onClick={() => router.push("/camaba/dashboard")}
+            onClick={() => router.push("/dashboard")}
             className="mt-4 min-h-11 w-full rounded-xl text-xs font-bold text-slate-500 transition-colors hover:bg-white hover:text-blue-700"
           >
             Kembali ke Dashboard

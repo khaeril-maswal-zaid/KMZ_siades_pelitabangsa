@@ -20,7 +20,11 @@ import { useEffect } from "react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { PmbFlowShell } from "@/features/pmb/components/pmb-flow-shell";
-import { StudyProgramDialog } from "@/features/pmb/components/study-program-dialog";
+import {
+  StudyProgramDialog,
+  type StudySelectionDialogValues,
+} from "@/features/pmb/components/study-program-dialog";
+import { admissionPaths } from "@/features/pmb/constants/registration-options";
 import { usePmbRegistration } from "@/features/pmb/context/pmb-registration-provider";
 import { usePmbDashboard } from "@/features/pmb/hooks/use-pmb-dashboard";
 import { usePmbLanding } from "@/features/pmb/hooks/use-pmb-landing";
@@ -88,21 +92,28 @@ export function DashboardPage() {
     year: "numeric",
   }).format(new Date(applicant.registeredAt));
 
-  function updateStudyProgram(programId: string) {
+  function updateStudyProgram(values: StudySelectionDialogValues) {
     if (!landingData || !selection || formSubmission) {
       return;
     }
-    const nextSelection = resolveStudySelection(landingData, programId);
+    const nextSelection = resolveStudySelection(landingData, values.programId);
+    const admissionPath = admissionPaths.find(
+      (path) => path.id === values.admissionPathId,
+    );
     if (!nextSelection) {
       toast.error("Program studi belum berhasil dipilih.");
       return;
     }
+    if (!admissionPath) {
+      toast.error("Jalur masuk belum berhasil dipilih.");
+      return;
+    }
     setSelection({
       ...nextSelection,
-      studySystem: selection.studySystem,
-      admissionPathId: selection.admissionPathId,
-      admissionPathName: selection.admissionPathName,
-      admissionPathDescription: selection.admissionPathDescription,
+      studySystem: values.studySystem,
+      admissionPathId: admissionPath.id,
+      admissionPathName: admissionPath.name,
+      admissionPathDescription: admissionPath.description,
     });
     setSelectionDialogOpen(false);
     toast.success("Pilihan program studi berhasil diperbarui.");
@@ -110,6 +121,7 @@ export function DashboardPage() {
 
   return (
     <PmbFlowShell
+      authenticatedArea
       currentStep={3}
       eyebrow="Tahap 3 dari 5"
       title={`Selamat datang, ${firstName}!`}
@@ -121,7 +133,7 @@ export function DashboardPage() {
             label="Status pendaftaran"
             value={data.applicationStatus}
             description={
-              formSubmission ? "Sedang diperiksa tim PMB" : "Perlu tindakanmu"
+              formSubmission ? "Jadwal seleksi tersedia" : "Perlu tindakanmu"
             }
             icon={
               formSubmission ? (
@@ -303,16 +315,19 @@ export function DashboardPage() {
               </p>
               <button
                 type="button"
-                disabled={Boolean(formSubmission)}
                 onClick={() =>
                   router.push(
-                    payment.receipt ? "/camaba/formulir" : "/camaba/pembayaran",
+                    formSubmission
+                      ? "/dashboard/jadwal-seleksi"
+                      : payment.receipt
+                        ? "/dashboard/formulir"
+                        : "/dashboard/pembayaran",
                   )
                 }
                 className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-5 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition-all hover:-translate-y-0.5 hover:bg-blue-700 disabled:cursor-default disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none disabled:hover:translate-y-0"
               >
                 {formSubmission
-                  ? "Menunggu verifikasi"
+                  ? "Lihat jadwal seleksi"
                   : payment.receipt
                     ? "Lengkapi formulir"
                     : payment.virtualAccount
@@ -327,7 +342,7 @@ export function DashboardPage() {
       {landingData && selectionDialogOpen && (
         <StudyProgramDialog
           open
-          currentProgramId={selection.programId}
+          currentSelection={selection}
           programs={landingData.programs}
           resetsProgress={Boolean(payment.virtualAccount || payment.receipt)}
           onClose={() => setSelectionDialogOpen(false)}

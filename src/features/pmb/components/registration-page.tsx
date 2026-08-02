@@ -89,7 +89,7 @@ export function RegistrationPage() {
       auth.setToken(applicant.token);
       completeRegistration(applicant);
       toast.success("Akun pendaftaran berhasil dibuat.");
-      router.push("/camaba/dashboard");
+      router.push("/dashboard");
     } catch {
       toast.error("Registrasi belum berhasil. Silakan coba kembali.");
     }
@@ -117,6 +117,22 @@ export function RegistrationPage() {
           className="space-y-7"
           noValidate
         >
+          <div className="overflow-hidden rounded-[28px] border border-blue-100 bg-blue-50/70 p-5 shadow-[0_14px_45px_rgba(30,64,110,0.04)] sm:p-7">
+            <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-blue-700">
+              Buat akun camaba
+            </p>
+            <h2 className="mt-2 text-2xl font-bold tracking-[-0.035em] text-slate-950">
+              Satu akun untuk seluruh proses PMB.
+            </h2>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">
+              Akun ini akan menjadi akses utama untuk masuk ke dashboard,
+              melanjutkan pembayaran, mengisi formulir, dan melihat jadwal
+              Seleksi Tes Potensi Akademik setelah data pendaftaran dikirim.
+              Gunakan email dan nomor WhatsApp aktif agar informasi PMB mudah
+              diterima.
+            </p>
+          </div>
+
           <div className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-[0_14px_45px_rgba(30,64,110,0.06)] sm:p-7">
             <div className="flex items-start gap-4">
               <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-cyan-50 text-cyan-700">

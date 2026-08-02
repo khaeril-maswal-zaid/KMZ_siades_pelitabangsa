@@ -284,8 +284,6 @@ export function PmbLandingPage() {
     return <LandingSkeleton />;
   }
 
-  console.log("ok");
-
   return (
     <div className="min-h-screen overflow-x-hidden bg-white text-slate-950">
       <header className="absolute inset-x-0 top-0 z-50">
@@ -313,7 +311,7 @@ export function PmbLandingPage() {
 
           <div className="flex items-center gap-2 sm:gap-3">
             <Link
-              href="/login"
+              href="/pendaftaran/login"
               className="inline-flex min-h-10 items-center justify-center rounded-xl px-3 text-sm font-bold text-slate-700 transition-colors hover:bg-white/70 hover:text-blue-700 sm:px-4"
             >
               Login
