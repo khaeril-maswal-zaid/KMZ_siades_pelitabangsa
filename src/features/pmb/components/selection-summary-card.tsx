@@ -3,7 +3,9 @@ import {
   CalendarDays,
   GraduationCap,
   LoaderCircle,
+  MapPin,
   ReceiptText,
+  Route,
 } from "lucide-react";
 import type { StudySelection } from "@/features/pmb/types/registration.types";
 
@@ -47,6 +49,16 @@ export function SelectionSummaryCard({
       label: "Program Studi",
       value: selection ? selection.programName : "Belum dipilih",
       icon: GraduationCap,
+    },
+    {
+      label: "Sistem Kuliah",
+      value: selection?.studySystem || "Belum dipilih",
+      icon: MapPin,
+    },
+    {
+      label: "Jalur Masuk",
+      value: selection?.admissionPathName || "Belum dipilih",
+      icon: Route,
     },
     {
       label: "Gelombang",
@@ -119,7 +131,8 @@ export function SelectionSummaryCard({
         </button>
         {disabled && (
           <p className="px-2 pb-1 pt-3 text-center text-[11px] leading-4 text-slate-400">
-            Pilih program studi untuk melanjutkan.
+            Lengkapi pilihan program, sistem kuliah, dan jalur masuk untuk
+            melanjutkan.
           </p>
         )}
       </div>

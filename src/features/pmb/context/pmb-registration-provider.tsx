@@ -93,22 +93,24 @@ export function PmbRegistrationProvider({
       isReady,
       setSelection: (selection) =>
         setState((current) => {
-          const programChanged =
-            current.selection?.programId &&
-            current.selection.programId !== selection.programId;
+          const selectionChanged =
+            current.selection &&
+            (current.selection.programId !== selection.programId ||
+              current.selection.studySystem !== selection.studySystem ||
+              current.selection.admissionPathId !== selection.admissionPathId);
 
           return {
             ...current,
             selection,
-            payment: programChanged ? emptyPaymentState : current.payment,
-            formDraft: programChanged
+            payment: selectionChanged ? emptyPaymentState : current.payment,
+            formDraft: selectionChanged
               ? emptyApplicationFormDraft
               : current.formDraft,
-            formSubmission: programChanged
+            formSubmission: selectionChanged
               ? null
               : current.formSubmission,
             applicant:
-              programChanged && current.applicant
+              selectionChanged && current.applicant
                 ? {
                     ...current.applicant,
                     status: "Menunggu Pembayaran",

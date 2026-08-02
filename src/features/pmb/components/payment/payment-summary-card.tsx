@@ -3,7 +3,9 @@ import {
   Building2,
   CalendarDays,
   GraduationCap,
+  MapPin,
   ReceiptText,
+  Route,
   UserRound,
 } from "lucide-react";
 import type { ApplicantSession, StudySelection } from "@/features/pmb/types/registration.types";
@@ -33,6 +35,8 @@ export function PaymentSummaryCard({
       value: selection.programName,
       icon: GraduationCap,
     },
+    { label: "Sistem Kuliah", value: selection.studySystem, icon: MapPin },
+    { label: "Jalur Masuk", value: selection.admissionPathName, icon: Route },
   ];
 
   return (

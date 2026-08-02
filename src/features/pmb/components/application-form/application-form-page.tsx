@@ -5,6 +5,8 @@ import {
   FileText,
   GraduationCap,
   IdCard,
+  MapPin,
+  Route,
   Save,
   ShieldCheck,
 } from "lucide-react";
@@ -50,7 +52,9 @@ export function ApplicationFormPage() {
     if (!isReady) {
       return;
     }
-    if (!selection || !applicant) {
+    if (!selection || !selection.studySystem || !selection.admissionPathId) {
+      router.replace("/pendaftaran/pilih-program");
+    } else if (!applicant) {
       router.replace("/camaba/dashboard");
     } else if (!payment.receipt) {
       router.replace("/camaba/pembayaran");
@@ -69,6 +73,8 @@ export function ApplicationFormPage() {
   if (
     !isReady ||
     !selection ||
+    !selection.studySystem ||
+    !selection.admissionPathId ||
     !applicant ||
     !payment.receipt ||
     formSubmission
@@ -214,7 +220,17 @@ function ApplicationFormWorkspace() {
               <SidebarDetail
                 icon={<GraduationCap className="size-4" />}
                 label="Program Studi"
-                value={`${selection.level} · ${selection.programName}`}
+                value={`${selection.level} - ${selection.programName}`}
+              />
+              <SidebarDetail
+                icon={<MapPin className="size-4" />}
+                label="Sistem Kuliah"
+                value={selection.studySystem}
+              />
+              <SidebarDetail
+                icon={<Route className="size-4" />}
+                label="Jalur Masuk"
+                value={selection.admissionPathName}
               />
               <SidebarDetail
                 icon={<BadgeCheck className="size-4" />}

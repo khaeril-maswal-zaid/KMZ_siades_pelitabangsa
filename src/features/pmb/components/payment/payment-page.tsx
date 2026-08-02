@@ -58,14 +58,21 @@ export function PaymentPage() {
     if (!isReady) {
       return;
     }
-    if (!selection) {
+    if (!selection || !selection.studySystem || !selection.admissionPathId) {
       router.replace("/pendaftaran/pilih-program");
     } else if (!applicant) {
       router.replace("/pendaftaran/registrasi");
     }
   }, [applicant, isReady, router, selection]);
 
-  if (!isReady || !selection || !applicant || !methods) {
+  if (
+    !isReady ||
+    !selection ||
+    !selection.studySystem ||
+    !selection.admissionPathId ||
+    !applicant ||
+    !methods
+  ) {
     return (
       <div className="grid min-h-screen place-items-center bg-[#f5f8fd]">
         <div className="size-9 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />

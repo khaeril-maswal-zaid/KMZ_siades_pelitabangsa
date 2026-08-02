@@ -9,8 +9,10 @@ import {
   Clock3,
   GraduationCap,
   IdCard,
+  MapPin,
   UserRound,
   ReceiptText,
+  Route,
   Sparkles,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -57,14 +59,21 @@ export function DashboardPage() {
       return;
     }
 
-    if (!selection) {
+    if (!selection || !selection.studySystem || !selection.admissionPathId) {
       router.replace("/pendaftaran/pilih-program");
     } else if (!applicant) {
       router.replace("/pendaftaran/registrasi");
     }
   }, [applicant, isReady, router, selection]);
 
-  if (!isReady || !selection || !applicant || !data) {
+  if (
+    !isReady ||
+    !selection ||
+    !selection.studySystem ||
+    !selection.admissionPathId ||
+    !applicant ||
+    !data
+  ) {
     return (
       <div className="grid min-h-screen place-items-center bg-[#f5f8fd]">
         <div className="size-9 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />
@@ -80,7 +89,7 @@ export function DashboardPage() {
   }).format(new Date(applicant.registeredAt));
 
   function updateStudyProgram(programId: string) {
-    if (!landingData || formSubmission) {
+    if (!landingData || !selection || formSubmission) {
       return;
     }
     const nextSelection = resolveStudySelection(landingData, programId);
@@ -88,7 +97,13 @@ export function DashboardPage() {
       toast.error("Program studi belum berhasil dipilih.");
       return;
     }
-    setSelection(nextSelection);
+    setSelection({
+      ...nextSelection,
+      studySystem: selection.studySystem,
+      admissionPathId: selection.admissionPathId,
+      admissionPathName: selection.admissionPathName,
+      admissionPathDescription: selection.admissionPathDescription,
+    });
     setSelectionDialogOpen(false);
     toast.success("Pilihan program studi berhasil diperbarui.");
   }
@@ -247,6 +262,16 @@ export function DashboardPage() {
                   icon={<CalendarDays className="size-4" />}
                   label="Gelombang"
                   value={selection.waveName}
+                />
+                <DashboardDetail
+                  icon={<MapPin className="size-4" />}
+                  label="Sistem Kuliah"
+                  value={selection.studySystem}
+                />
+                <DashboardDetail
+                  icon={<Route className="size-4" />}
+                  label="Jalur Masuk"
+                  value={selection.admissionPathName}
                 />
                 <button
                   type="button"
