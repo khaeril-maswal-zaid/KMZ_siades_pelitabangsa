@@ -58,11 +58,7 @@ export function EducationStep({
   });
   const npsn = useWatch({ control, name: "npsn" });
   const manualSchool = useWatch({ control, name: "manualSchool" });
-  const {
-    data: school,
-    isFetching,
-    isFetched,
-  } = useSchoolLookup(npsn);
+  const { data: school, isFetching, isFetched } = useSchoolLookup(npsn);
 
   useEffect(() => {
     if (school && !manualSchool) {
@@ -90,25 +86,23 @@ export function EducationStep({
       />
 
       <div className="mt-7 grid gap-5 sm:grid-cols-2">
-        <div className="sm:col-span-2">
-          <FormControl
-            label={citizenship === "WNI" ? "NISN" : "NISN (jika tersedia)"}
-            error={errors.nisn?.message}
-            helper={
-              citizenship === "WNI"
-                ? "Masukkan 10 digit NISN sesuai data sekolah."
-                : "Kosongkan jika tidak memiliki NISN."
-            }
-          >
-            <input
-              {...register("nisn")}
-              inputMode="numeric"
-              maxLength={10}
-              className={formInputClassName}
-              placeholder="10 digit NISN"
-            />
-          </FormControl>
-        </div>
+        <FormControl
+          label={citizenship === "WNI" ? "NISN" : "NISN (jika tersedia)"}
+          error={errors.nisn?.message}
+          helper={
+            citizenship === "WNI"
+              ? "Masukkan 10 digit NISN sesuai data sekolah."
+              : "Kosongkan jika tidak memiliki NISN."
+          }
+        >
+          <input
+            {...register("nisn")}
+            inputMode="numeric"
+            maxLength={10}
+            className={formInputClassName}
+            placeholder="10 digit NISN"
+          />
+        </FormControl>
 
         <FormControl label="Jurusan" error={errors.major?.message}>
           <input
@@ -118,10 +112,7 @@ export function EducationStep({
           />
         </FormControl>
 
-        <FormControl
-          label="Tahun lulus"
-          error={errors.graduationYear?.message}
-        >
+        <FormControl label="Tahun lulus" error={errors.graduationYear?.message}>
           <input
             {...register("graduationYear")}
             inputMode="numeric"
@@ -131,33 +122,31 @@ export function EducationStep({
           />
         </FormControl>
 
-        <div className="sm:col-span-2">
-          <FormControl
-            label="NPSN"
-            error={errors.npsn?.message}
-            helper="Gunakan contoh 20219332 untuk mencoba pencarian dummy."
-          >
-            <div className="relative">
-              <Building2 className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-              <input
-                {...register("npsn", {
-                  onChange: () => {
-                    setValue("manualSchool", false);
-                    setValue("schoolName", "");
-                    setValue("schoolAddress", "");
-                  },
-                })}
-                inputMode="numeric"
-                maxLength={8}
-                className={`${formInputClassName} pl-11 pr-11`}
-                placeholder="8 digit NPSN"
-              />
-              {isFetching && (
-                <LoaderCircle className="absolute right-4 top-1/2 size-4 -translate-y-1/2 animate-spin text-blue-600" />
-              )}
-            </div>
-          </FormControl>
-        </div>
+        <FormControl
+          label="NPSN"
+          error={errors.npsn?.message}
+          helper="Gunakan contoh 20219332 untuk mencoba pencarian dummy."
+        >
+          <div className="relative">
+            <Building2 className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+            <input
+              {...register("npsn", {
+                onChange: () => {
+                  setValue("manualSchool", false);
+                  setValue("schoolName", "");
+                  setValue("schoolAddress", "");
+                },
+              })}
+              inputMode="numeric"
+              maxLength={8}
+              className={`${formInputClassName} pl-11 pr-11`}
+              placeholder="8 digit NPSN"
+            />
+            {isFetching && (
+              <LoaderCircle className="absolute right-4 top-1/2 size-4 -translate-y-1/2 animate-spin text-blue-600" />
+            )}
+          </div>
+        </FormControl>
 
         {school && !manualSchool && (
           <div className="sm:col-span-2">
@@ -234,10 +223,7 @@ export function EducationStep({
         )}
       </div>
 
-      <FormStepActions
-        isSaving={isSaving}
-        onBack={() => onBack(getValues())}
-      />
+      <FormStepActions isSaving={isSaving} onBack={() => onBack(getValues())} />
     </form>
   );
 }

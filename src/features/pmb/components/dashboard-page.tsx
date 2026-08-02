@@ -106,9 +106,7 @@ export function DashboardPage() {
             label="Status pendaftaran"
             value={data.applicationStatus}
             description={
-              formSubmission
-                ? "Sedang diperiksa tim PMB"
-                : "Perlu tindakanmu"
+              formSubmission ? "Sedang diperiksa tim PMB" : "Perlu tindakanmu"
             }
             icon={
               formSubmission ? (
@@ -159,8 +157,8 @@ export function DashboardPage() {
                   Perjalananmu menuju kampus.
                 </h2>
                 <p className="mt-1.5 text-sm leading-6 text-slate-500">
-                  Tahap yang sedang aktif ditandai agar kamu tahu apa yang
-                  harus dilakukan berikutnya.
+                  Tahap yang sedang aktif ditandai agar kamu tahu apa yang harus
+                  dilakukan berikutnya.
                 </p>
               </div>
             </div>
@@ -226,14 +224,24 @@ export function DashboardPage() {
                   Pilihanmu
                 </p>
                 <h2 className="mt-2 text-xl font-bold tracking-[-0.03em]">
-                  {selection.programName}
+                  Universitas Arunika
                 </h2>
               </div>
               <div className="space-y-4 p-5">
                 <DashboardDetail
                   icon={<GraduationCap className="size-4" />}
-                  label="Jenjang & fakultas"
-                  value={`${selection.level} · ${selection.faculty}`}
+                  label="Jenjang"
+                  value={selection.level}
+                />
+                <DashboardDetail
+                  icon={<GraduationCap className="size-4" />}
+                  label="Fakultas"
+                  value={selection.faculty}
+                />
+                <DashboardDetail
+                  icon={<GraduationCap className="size-4" />}
+                  label="Program Studi"
+                  value={selection.programName}
                 />
                 <DashboardDetail
                   icon={<CalendarDays className="size-4" />}
@@ -246,7 +254,9 @@ export function DashboardPage() {
                   onClick={() => setSelectionDialogOpen(true)}
                   className="min-h-11 w-full rounded-xl border border-slate-200 px-4 text-xs font-bold text-slate-600 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
                 >
-                  {formSubmission ? "Pilihan sudah terkunci" : "Ubah pilihan studi"}
+                  {formSubmission
+                    ? "Pilihan sudah terkunci"
+                    : "Ubah pilihan studi"}
                 </button>
                 {formSubmission && (
                   <p className="text-[11px] leading-4 text-slate-400">
@@ -271,9 +281,7 @@ export function DashboardPage() {
                 disabled={Boolean(formSubmission)}
                 onClick={() =>
                   router.push(
-                    payment.receipt
-                      ? "/camaba/formulir"
-                      : "/camaba/pembayaran",
+                    payment.receipt ? "/camaba/formulir" : "/camaba/pembayaran",
                   )
                 }
                 className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-5 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition-all hover:-translate-y-0.5 hover:bg-blue-700 disabled:cursor-default disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none disabled:hover:translate-y-0"

@@ -132,32 +132,13 @@ export function PersonalStep({
               inputMode={citizenship === "WNI" ? "numeric" : "text"}
               className={`${formInputClassName} pl-11`}
               placeholder={
-                citizenship === "WNI"
-                  ? "3273xxxxxxxxxxxx"
-                  : "Personal Number"
+                citizenship === "WNI" ? "3273xxxxxxxxxxxx" : "Personal Number"
               }
             />
           </div>
         </FormControl>
 
-        <div className="sm:col-span-2">
-          <FormControl
-            label="Nama lengkap"
-            error={errors.fullName?.message}
-          >
-            <input
-              {...register("fullName")}
-              className={formInputClassName}
-              placeholder="Sesuai kartu identitas"
-              autoComplete="name"
-            />
-          </FormControl>
-        </div>
-
-        <FormControl
-          label="Tempat lahir"
-          error={errors.birthPlace?.message}
-        >
+        <FormControl label="Tempat lahir" error={errors.birthPlace?.message}>
           <input
             {...register("birthPlace")}
             className={formInputClassName}
@@ -165,10 +146,7 @@ export function PersonalStep({
           />
         </FormControl>
 
-        <FormControl
-          label="Tanggal lahir"
-          error={errors.birthDate?.message}
-        >
+        <FormControl label="Tanggal lahir" error={errors.birthDate?.message}>
           <div className="relative">
             <CalendarDays className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
             <input
@@ -180,10 +158,7 @@ export function PersonalStep({
           </div>
         </FormControl>
 
-        <FormControl
-          label="Jenis kelamin"
-          error={errors.gender?.message}
-        >
+        <FormControl label="Jenis kelamin" error={errors.gender?.message}>
           <select {...register("gender")} className={formInputClassName}>
             <option value="">Pilih jenis kelamin</option>
             <option value="Laki-laki">Laki-laki</option>
@@ -231,9 +206,7 @@ export function StepHeading({
         <h2 className="mt-1.5 text-xl font-bold tracking-[-0.025em] text-slate-950">
           {title}
         </h2>
-        <p className="mt-1.5 text-sm leading-6 text-slate-500">
-          {description}
-        </p>
+        <p className="mt-1.5 text-sm leading-6 text-slate-500">{description}</p>
       </div>
     </div>
   );

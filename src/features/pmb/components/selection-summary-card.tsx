@@ -39,10 +39,13 @@ export function SelectionSummaryCard({
       icon: GraduationCap,
     },
     {
+      label: "Fakultas",
+      value: selection ? selection.faculty : "Belum dipilih",
+      icon: GraduationCap,
+    },
+    {
       label: "Program Studi",
-      value: selection
-        ? `${selection.programName} · ${selection.faculty}`
-        : "Belum dipilih",
+      value: selection ? selection.programName : "Belum dipilih",
       icon: GraduationCap,
     },
     {

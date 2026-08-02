@@ -66,13 +66,13 @@ export function ConfirmationStep({
           title="Data Diri"
           items={[
             ["Kewarganegaraan", draft.personal.citizenship],
-            [
-              isWni ? "NIK" : "Personal Number",
-              draft.personal.identityNumber,
-            ],
+            [isWni ? "NIK" : "Personal Number", draft.personal.identityNumber],
             ...(!isWni ? [["Negara Asal", draft.personal.country]] : []),
             ["Nama Lengkap", draft.personal.fullName],
-            ["Tempat, Tanggal Lahir", `${draft.personal.birthPlace}, ${formattedBirthDate}`],
+            [
+              "Tempat, Tanggal Lahir",
+              `${draft.personal.birthPlace}, ${formattedBirthDate}`,
+            ],
             ["Jenis Kelamin", draft.personal.gender],
             ["Agama", draft.personal.religion],
           ]}
@@ -89,9 +89,7 @@ export function ConfirmationStep({
                   ["Provinsi", draft.address.province],
                   ["Kode Pos", draft.address.postalCode],
                 ]
-              : [
-                  ["Alamat Lengkap", draft.address.fullAddress],
-                ]
+              : [["Alamat Lengkap", draft.address.fullAddress]]
           }
         />
         <SummarySection
