@@ -11,14 +11,12 @@ import {
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { useAuth } from "@/features/auth/context/auth-provider";
 import { PmbFlowShell } from "@/features/pmb/components/pmb-flow-shell";
 import { SelectionSummaryCard } from "@/features/pmb/components/selection-summary-card";
-import {
-  admissionPaths,
-  studySystems,
-} from "@/features/pmb/constants/registration-options";
 import { usePmbRegistration } from "@/features/pmb/context/pmb-registration-provider";
 import { usePmbLanding } from "@/features/pmb/hooks/use-pmb-landing";
+import { useRegistrationReferenceOptions } from "@/features/pmb/hooks/use-pmb-references";
 import type { StudySelection } from "@/features/pmb/types/registration.types";
 import {
   getStudyLevels,
@@ -31,8 +29,10 @@ export function ProgramSelectionPage({
   initialProgramId?: string;
 }) {
   const router = useRouter();
+  const { isAuthenticated } = useAuth();
   const { data } = usePmbLanding();
-  const { isReady, setSelection } = usePmbRegistration();
+  const { data: referenceOptions } = useRegistrationReferenceOptions();
+  const { applicant, isReady, setSelection } = usePmbRegistration();
   const [changedProgramId, setChangedProgramId] = useState<string | null>(null);
   const [isChangingProgram, setIsChangingProgram] = useState(false);
   const [selectedLevel, setSelectedLevel] = useState<string>();
@@ -58,7 +58,7 @@ export function ProgramSelectionPage({
     () => (data && programId ? resolveStudySelection(data, programId) : null),
     [data, programId],
   );
-  const selectedAdmissionPath = admissionPaths.find(
+  const selectedAdmissionPath = referenceOptions?.admissionPaths.find(
     (path) => path.id === selectedAdmissionPathId,
   );
   const selectedStudy = useMemo<StudySelection | null>(
@@ -97,10 +97,12 @@ export function ProgramSelectionPage({
     }
 
     setSelection(selectedStudy);
-    router.push("/pendaftaran/registrasi");
+    router.push(
+      isAuthenticated && applicant ? "/dashboard" : "/pendaftaran/registrasi",
+    );
   }
 
-  if (!data || !isReady) {
+  if (!data || !referenceOptions || !isReady) {
     return (
       <div className="grid min-h-screen place-items-center bg-[#f5f8fd]">
         <div className="size-9 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />
@@ -267,7 +269,7 @@ export function ProgramSelectionPage({
             description="Pilih sistem kuliah yang paling realistis dengan jadwal harianmu."
           >
             <div className="grid gap-2 sm:grid-cols-3" role="radiogroup">
-              {studySystems.map((system) => {
+              {referenceOptions.studySystems.map((system) => {
                 const selected = selectedStudySystem === system;
 
                 return (
@@ -297,7 +299,7 @@ export function ProgramSelectionPage({
             description="Pilih jalur yang sesuai dengan riwayat pendidikan dan skema masukmu."
           >
             <div className="grid gap-3" role="radiogroup">
-              {admissionPaths.map((path) => {
+              {referenceOptions.admissionPaths.map((path) => {
                 const selected = selectedAdmissionPathId === path.id;
 
                 return (

@@ -12,9 +12,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useAuth } from "@/features/auth/context/auth-provider";
+import { useLogin } from "@/features/auth/hooks/use-auth-mutations";
 import { CampusLogo } from "@/features/pmb/components/campus-logo";
+import { usePmbRegistration } from "@/features/pmb/context/pmb-registration-provider";
 import { usePmbLanding } from "@/features/pmb/hooks/use-pmb-landing";
-import { auth } from "@/lib/auth";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 const inputClassName =
   "min-h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100";
@@ -22,31 +25,46 @@ const inputClassName =
 export function LoginPage() {
   const router = useRouter();
   const { data } = usePmbLanding();
+  const { completeRegistration } = usePmbRegistration();
+  const { establishSession, isAuthenticated, isReady } = useAuth();
+  const login = useLogin();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  console.log(isAuthenticated, isReady, router);
 
   useEffect(() => {
-    if (auth.isAuthenticated()) {
+    if (isReady && isAuthenticated) {
       router.replace("/dashboard");
     }
-  }, [router]);
+  }, [isAuthenticated, isReady, router]);
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!identifier.trim() || !password) {
-      toast.error("Masukkan email/WhatsApp dan password.");
+      toast.error("Masukkan email dan password.");
       return;
     }
 
-    setIsSubmitting(true);
-    window.setTimeout(() => {
-      auth.setToken(`mock-pmb-login-${Date.now()}`);
+    try {
+      const result = await login.mutateAsync({
+        email: identifier.trim().toLowerCase(),
+        password,
+      });
+      establishSession(result.token, result.user);
+      completeRegistration(result.applicant);
       toast.success("Login berhasil.");
       router.push("/dashboard");
-    }, 500);
+    } catch (error) {
+      toast.error(
+        getApiErrorMessage(
+          error,
+          "Login belum berhasil. Silakan coba kembali.",
+        ),
+      );
+    }
   }
 
   if (!data) {
@@ -110,7 +128,7 @@ export function LoginPage() {
             <div className="mt-7 space-y-5">
               <label className="block">
                 <span className="mb-2 block text-xs font-bold text-slate-700">
-                  Email atau Nomor WhatsApp
+                  Email
                 </span>
                 <span className="relative block">
                   <AtSign className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
@@ -118,8 +136,9 @@ export function LoginPage() {
                     value={identifier}
                     onChange={(event) => setIdentifier(event.target.value)}
                     className={`${inputClassName} pl-11`}
-                    placeholder="nama@email.com atau 08xxxxxxxxxx"
-                    autoComplete="username"
+                    placeholder="nama@email.com"
+                    type="email"
+                    autoComplete="email"
                   />
                 </span>
               </label>
@@ -160,11 +179,11 @@ export function LoginPage() {
 
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={login.isPending}
               className="mt-7 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-5 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition-all hover:-translate-y-0.5 hover:bg-blue-700 disabled:cursor-wait disabled:bg-blue-400 disabled:hover:translate-y-0"
             >
-              {isSubmitting ? "Memproses login..." : "Masuk ke Dashboard"}
-              {!isSubmitting && <ArrowRight className="size-4" />}
+              {login.isPending ? "Memproses login..." : "Masuk ke Dashboard"}
+              {!login.isPending && <ArrowRight className="size-4" />}
             </button>
 
             <p className="mt-5 text-center text-xs leading-5 text-slate-500">

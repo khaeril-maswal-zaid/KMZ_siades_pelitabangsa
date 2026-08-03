@@ -1,8 +1,4 @@
-export type AdmissionPathOption = {
-  id: string;
-  name: string;
-  description: string;
-};
+import type { AdmissionPathOption } from "@/features/pmb/types/reference.types";
 
 export const studySystems = [
   "Cikarang Pagi",

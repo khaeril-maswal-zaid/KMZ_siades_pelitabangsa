@@ -29,7 +29,6 @@ export type ApplicantSession = {
   email: string;
   whatsapp: string;
   status: string;
-  token: string;
   registeredAt: string;
 };
 

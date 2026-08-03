@@ -119,7 +119,15 @@ export function PmbRegistrationProvider({
           };
         }),
       completeRegistration: (applicant) =>
-        setState((current) => ({ ...current, applicant })),
+        setState((current) => {
+          const accountChanged =
+            current.applicant &&
+            current.applicant.accountId !== applicant.accountId;
+
+          return accountChanged
+            ? { ...initialState, applicant }
+            : { ...current, applicant };
+        }),
       selectPaymentBank: (bankId) =>
         setState((current) => ({
           ...current,

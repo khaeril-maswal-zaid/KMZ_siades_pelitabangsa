@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
+import { useAuth } from "@/features/auth/context/auth-provider";
 import { PmbFlowShell } from "@/features/pmb/components/pmb-flow-shell";
 import { SelectionSummaryCard } from "@/features/pmb/components/selection-summary-card";
 import { usePmbRegistration } from "@/features/pmb/context/pmb-registration-provider";
@@ -21,7 +22,7 @@ import {
   registrationFormSchema,
   type RegistrationFormValues,
 } from "@/features/pmb/schemas/registration.schema";
-import { auth } from "@/lib/auth";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 const inputClassName =
   "min-h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100";
@@ -29,6 +30,7 @@ const inputClassName =
 export function RegistrationPage() {
   const router = useRouter();
   const { selection, isReady, completeRegistration } = usePmbRegistration();
+  const { establishSession } = useAuth();
   const registerApplicant = useRegisterApplicant();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
@@ -75,8 +77,11 @@ export function RegistrationPage() {
       return;
     }
 
+    console.log(values);
+    return;
+
     try {
-      const applicant = await registerApplicant.mutateAsync({
+      const result = await registerApplicant.mutateAsync({
         selection,
         account: {
           fullName: values.fullName,
@@ -86,16 +91,26 @@ export function RegistrationPage() {
         },
       });
 
-      auth.setToken(applicant.token);
-      completeRegistration(applicant);
+      establishSession(result.token, result.user);
+      completeRegistration(result.applicant);
       toast.success("Akun pendaftaran berhasil dibuat.");
       router.push("/dashboard");
-    } catch {
-      toast.error("Registrasi belum berhasil. Silakan coba kembali.");
+    } catch (error) {
+      toast.error(
+        getApiErrorMessage(
+          error,
+          "Registrasi belum berhasil. Silakan coba kembali.",
+        ),
+      );
     }
   }
 
-  if (!isReady || !selection || !selection.studySystem || !selection.admissionPathId) {
+  if (
+    !isReady ||
+    !selection ||
+    !selection.studySystem ||
+    !selection.admissionPathId
+  ) {
     return (
       <div className="grid min-h-screen place-items-center bg-[#f5f8fd]">
         <div className="size-9 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />
@@ -237,9 +252,7 @@ export function RegistrationPage() {
                   action={
                     <PasswordToggle
                       visible={showConfirmation}
-                      onClick={() =>
-                        setShowConfirmation((current) => !current)
-                      }
+                      onClick={() => setShowConfirmation((current) => !current)}
                     />
                   }
                 >

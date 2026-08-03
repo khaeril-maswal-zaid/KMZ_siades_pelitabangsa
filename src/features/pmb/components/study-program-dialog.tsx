@@ -9,10 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import {
-  admissionPaths,
-  studySystems,
-} from "@/features/pmb/constants/registration-options";
+import { useRegistrationReferenceOptions } from "@/features/pmb/hooks/use-pmb-references";
 import type { StudyProgram } from "@/features/pmb/types/pmb.types";
 import type { StudySelection } from "@/features/pmb/types/registration.types";
 import { getStudyLevels } from "@/features/pmb/utils/study-selection";
@@ -38,6 +35,7 @@ export function StudyProgramDialog({
   onClose: () => void;
   onConfirm: (values: StudySelectionDialogValues) => void;
 }) {
+  const { data: referenceOptions } = useRegistrationReferenceOptions();
   const [activeLevel, setActiveLevel] = useState(currentSelection.level);
   const [programId, setProgramId] = useState(currentSelection.programId);
   const [studySystem, setStudySystem] = useState(currentSelection.studySystem);
@@ -78,7 +76,7 @@ export function StudyProgramDialog({
     };
   }, [onClose, open]);
 
-  if (!open) {
+  if (!open || !referenceOptions) {
     return null;
   }
 
@@ -219,7 +217,7 @@ export function StudyProgramDialog({
             description="Pilih lokasi dan jadwal belajar yang paling sesuai."
           >
             <div className="grid gap-2 sm:grid-cols-3" role="radiogroup">
-              {studySystems.map((system) => {
+              {referenceOptions.studySystems.map((system) => {
                 const selected = studySystem === system;
                 return (
                   <button
@@ -247,7 +245,7 @@ export function StudyProgramDialog({
             description="Sesuaikan dengan riwayat pendidikan calon mahasiswa."
           >
             <div className="grid gap-3" role="radiogroup">
-              {admissionPaths.map((path) => {
+              {referenceOptions.admissionPaths.map((path) => {
                 const selected = admissionPathId === path.id;
                 return (
                   <button

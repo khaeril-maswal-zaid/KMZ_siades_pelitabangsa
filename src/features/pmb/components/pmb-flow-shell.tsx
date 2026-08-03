@@ -1,21 +1,17 @@
 "use client";
 
-import {
-  ArrowUp,
-  Headphones,
-  LogOut,
-  MessageCircleMore,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowUp, LogOut, MessageCircleMore, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import type { ReactNode } from "react";
+import { toast } from "sonner";
+import { useAuth } from "@/features/auth/context/auth-provider";
+import { useLogout } from "@/features/auth/hooks/use-auth-mutations";
 import { CampusLogo } from "@/features/pmb/components/campus-logo";
 import { PmbSiteFooter } from "@/features/pmb/components/pmb-site-footer";
 import { RegistrationProgress } from "@/features/pmb/components/registration-progress";
 import { usePmbLanding } from "@/features/pmb/hooks/use-pmb-landing";
-import { auth } from "@/lib/auth";
 
 type PmbFlowShellProps = {
   currentStep: 1 | 2 | 3 | 4 | 5;
@@ -36,12 +32,14 @@ export function PmbFlowShell({
 }: PmbFlowShellProps) {
   const { data } = usePmbLanding();
   const router = useRouter();
+  const { isAuthenticated, isReady: isAuthReady } = useAuth();
+  const logout = useLogout();
 
   useEffect(() => {
-    if (authenticatedArea && !auth.isAuthenticated()) {
+    if (authenticatedArea && isAuthReady && !isAuthenticated) {
       router.replace("/pendaftaran/login");
     }
-  }, [authenticatedArea, router]);
+  }, [authenticatedArea, isAuthenticated, isAuthReady, router]);
 
   if (!data) {
     return (
@@ -57,9 +55,19 @@ export function PmbFlowShell({
     "Halo Admin PMB, saya butuh bantuan terkait pendaftaran.",
   )}`;
 
-  function handleLogout() {
-    auth.removeToken();
-    router.push("/pendaftaran/login");
+  async function handleLogout() {
+    try {
+      await logout.mutateAsync();
+      toast.success("Logout berhasil.");
+    } catch (error) {
+      console.error("Logout error:", error);
+
+      toast.warning(
+        "Sesi lokal sudah ditutup, tetapi server belum merespons logout.",
+      );
+    } finally {
+      router.replace("/pendaftaran/login");
+    }
   }
 
   return (
@@ -73,15 +81,16 @@ export function PmbFlowShell({
           >
             <CampusLogo campus={data.campus} />
           </Link>
-          {authenticatedArea ? (
+          {isAuthenticated ? (
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleLogout}
+                disabled={logout.isPending}
                 className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-bold text-slate-600 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 sm:px-4 sm:text-sm"
               >
                 <LogOut className="size-4" />
-                Logout
+                {logout.isPending ? "Keluar..." : "Logout"}
               </button>
             </div>
           ) : (

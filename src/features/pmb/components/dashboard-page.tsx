@@ -24,10 +24,10 @@ import {
   StudyProgramDialog,
   type StudySelectionDialogValues,
 } from "@/features/pmb/components/study-program-dialog";
-import { admissionPaths } from "@/features/pmb/constants/registration-options";
 import { usePmbRegistration } from "@/features/pmb/context/pmb-registration-provider";
 import { usePmbDashboard } from "@/features/pmb/hooks/use-pmb-dashboard";
 import { usePmbLanding } from "@/features/pmb/hooks/use-pmb-landing";
+import { useRegistrationReferenceOptions } from "@/features/pmb/hooks/use-pmb-references";
 import { resolveStudySelection } from "@/features/pmb/utils/study-selection";
 
 const currencyFormatter = new Intl.NumberFormat("id-ID", {
@@ -57,6 +57,7 @@ export function DashboardPage() {
     formSubmitted: Boolean(formSubmission),
   });
   const { data: landingData } = usePmbLanding();
+  const { data: referenceOptions } = useRegistrationReferenceOptions();
 
   useEffect(() => {
     if (!isReady) {
@@ -76,7 +77,8 @@ export function DashboardPage() {
     !selection.studySystem ||
     !selection.admissionPathId ||
     !applicant ||
-    !data
+    !data ||
+    !referenceOptions
   ) {
     return (
       <div className="grid min-h-screen place-items-center bg-[#f5f8fd]">
@@ -93,11 +95,11 @@ export function DashboardPage() {
   }).format(new Date(applicant.registeredAt));
 
   function updateStudyProgram(values: StudySelectionDialogValues) {
-    if (!landingData || !selection || formSubmission) {
+    if (!landingData || !referenceOptions || !selection || formSubmission) {
       return;
     }
     const nextSelection = resolveStudySelection(landingData, values.programId);
-    const admissionPath = admissionPaths.find(
+    const admissionPath = referenceOptions.admissionPaths.find(
       (path) => path.id === values.admissionPathId,
     );
     if (!nextSelection) {

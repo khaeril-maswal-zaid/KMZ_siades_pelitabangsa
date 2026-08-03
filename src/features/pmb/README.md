@@ -4,7 +4,23 @@ Alur data dibuat konsisten untuk mode dummy maupun API:
 
 `component → React Query hook → service → schema/mapper → UI model`
 
-## Mode dummy
+## Authentication Laravel Sanctum
+
+Authentication tidak mengikuti flag mock. Seluruh operasi akun selalu menuju
+Laravel REST API melalui alur berikut:
+
+`component -> React Query mutation -> auth service -> Axios client -> Laravel`
+
+- `POST /auth/login` untuk login dengan email dan password.
+- `POST /auth/register-user` untuk registrasi akun Camaba.
+- `POST /auth/logout` untuk menghapus access token aktif.
+
+Token dari `meta.token` disimpan melalui modul auth yang terpusat dan dikirim
+oleh request interceptor sebagai `Authorization: Bearer {token}`. Token tidak
+disalin ke state registrasi atau `localStorage`. Respons Laravel JSON:API
+divalidasi dan dipetakan sebelum masuk ke komponen.
+
+## Mode dummy PMB
 
 Gunakan konfigurasi berikut selama backend belum tersedia:
 
@@ -12,18 +28,20 @@ Gunakan konfigurasi berikut selama backend belum tersedia:
 NEXT_PUBLIC_USE_MOCK_API=true
 ```
 
-Data landing dan program studi berada di `mocks/pmb-landing.mock.ts`. Hasil
-registrasi serta progres dashboard berada di `mocks/registration.mock.ts`.
+Data landing dan program studi berada di `mocks/pmb-landing.mock.ts`. Progres
+dashboard sementara berada di `mocks/registration.mock.ts`.
 Metode pembayaran berada di `mocks/payment.mock.ts`, sedangkan referensi
 wilayah dan sekolah berada di `mocks/application-form.mock.ts`.
 
-Pilihan studi, sesi pendaftar, status pembayaran, dan draft formulir disimpan
-di `localStorage` dengan validasi Zod. Password tidak pernah disimpan.
+Pilihan studi, profil pendaftar non-sensitif, status pembayaran, dan draft
+formulir sementara disimpan di `localStorage` dengan validasi Zod. Password dan
+access token tidak pernah disimpan di sana. State ini akan dipindahkan penuh ke
+server setelah endpoint PMB terkait tersedia.
 
-Akun Camaba menggunakan `accountId` untuk proses sebelum formulir dikirim,
-termasuk pembuatan Virtual Account. `applicantNumber` atau Nomor Pendaftaran
-baru diterbitkan oleh respons submit formulir lengkap. Dengan demikian akun
-yang baru dibuat belum dianggap sebagai pendaftar final.
+Akun Camaba menggunakan `accountId` internal untuk request terkait pembayaran
+dan formulir. Nomor pendaftaran yang diterbitkan backend saat registrasi tetap
+dipetakan sebagai `applicantNumber`; respons submit formulir dapat memperbarui
+status dan nomor submission tanpa mengubah kontrak UI.
 
 ## Beralih ke API Laravel
 
@@ -37,9 +55,10 @@ NEXT_PUBLIC_API_URL=https://domain-api.example/api
 Kontrak endpoint yang sudah disiapkan:
 
 - `GET /pmb/landing` untuk profil kampus, gelombang, biaya, dan program studi.
-- `POST /pmb/register` untuk membuat akun calon mahasiswa.
 - `GET /pmb/camaba/dashboard` untuk status dan progres pendaftaran.
 - `GET /pmb/payment-methods` untuk daftar metode pembayaran.
+- `GET /pmb/references/registration-options` untuk sistem kuliah dan jalur masuk.
+- `GET /pmb/references/personal-options` untuk pilihan negara dan agama.
 - `POST /pmb/camaba/payments/virtual-account` untuk membuat Virtual Account.
 - `POST /pmb/camaba/payments/simulate-success` untuk simulasi pembayaran.
 - `GET /pmb/references/villages` untuk pencarian desa/kelurahan.

@@ -1,42 +1,27 @@
-export interface LoginRequest {
-  username: string;
+import type { ApplicantSession } from "@/features/pmb/types/registration.types";
+
+export type LoginRequest = {
+  email: string;
   password: string;
-}
+};
 
-export interface LoginUser {
-  id: number;
-  username: string;
+export type RegisterUserRequest = {
+  full_name: string;
   email: string;
-  photo_profile: string | null;
-  employee_id_number: string;
-  employee_registration_number: string;
-  role: {
-    id: number;
-    name: string;
-  };
-  permissions: unknown[];
-}
+  phone: string;
+  password: string;
+  password_confirmation: string;
+};
 
-export interface LoginResponse {
-  code: number;
-  message: string;
+export type AuthUser = {
+  id: string;
+  email: string;
+  fullName: string;
+  phone: string;
+};
+
+export type AuthenticationResult = {
   token: string;
-  user: LoginUser;
-}
-
-export interface Profile {
-  id: number;
-  name: string;
-  employee_id: string | null;
-  registration_number: string | null;
-  photo_profile: string | null;
-  username: string;
-  email: string;
-  role_name: string;
-}
-
-export interface ProfileResponse {
-  code: number;
-  message: string;
-  data: Profile;
-}
+  user: AuthUser;
+  applicant: ApplicantSession;
+};

@@ -60,7 +60,6 @@ export const applicantSessionSchema = z.object({
   email: z.email(),
   whatsapp: z.string().min(1),
   status: z.string().min(1),
-  token: z.string().min(1),
   registeredAt: z.string().min(1),
 });
 

@@ -1,18 +1,7 @@
 import type {
-  ApplicantSession,
   PmbDashboardData,
   PmbDashboardProgress,
 } from "@/features/pmb/types/registration.types";
-
-export const registrationResultMock: Omit<
-  ApplicantSession,
-  "fullName" | "email" | "whatsapp" | "registeredAt"
-> = {
-  accountId: "CAM-ACCOUNT-001842",
-  applicantNumber: null,
-  status: "Menunggu Pembayaran",
-  token: "mock-pmb-token-2026",
-};
 
 export function createPmbDashboardMock(
   progress: PmbDashboardProgress,

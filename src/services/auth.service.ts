@@ -1,20 +1,25 @@
 import api from "@/lib/axios";
+import { mapAuthenticationResponse } from "@/mappers/auth.mapper";
 import type {
+  AuthenticationResult,
   LoginRequest,
-  LoginResponse,
-  ProfileResponse,
+  RegisterUserRequest,
 } from "@/types/auth";
 
-export const login = async (payload: LoginRequest): Promise<LoginResponse> => {
-  const { data } = await api.post<LoginResponse>("/login", payload);
-  return data;
-};
+export async function login(
+  payload: LoginRequest,
+): Promise<AuthenticationResult> {
+  const { data } = await api.post<unknown>("/auth/login", payload);
+  return mapAuthenticationResponse(data, payload.email);
+}
+
+export async function registerUser(
+  payload: RegisterUserRequest,
+): Promise<AuthenticationResult> {
+  const { data } = await api.post<unknown>("/auth/register-user", payload);
+  return mapAuthenticationResponse(data, payload.email);
+}
 
 export const logout = async (): Promise<void> => {
-  await api.delete("/logout");
-};
-
-export const profile = async (): Promise<ProfileResponse> => {
-  const { data } = await api.get<ProfileResponse>("/profile");
-  return data;
+  await api.delete("/auth/logout");
 };

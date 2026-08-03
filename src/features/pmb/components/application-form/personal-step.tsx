@@ -9,10 +9,7 @@ import {
   FormStepActions,
   formInputClassName,
 } from "@/features/pmb/components/application-form/form-controls";
-import {
-  countryOptionsMock,
-  religionOptionsMock,
-} from "@/features/pmb/mocks/application-form.mock";
+import { usePersonalReferenceOptions } from "@/features/pmb/hooks/use-pmb-references";
 import {
   personalDataSchema,
   type PersonalDataFormValues,
@@ -30,6 +27,7 @@ export function PersonalStep({
   onNext: (values: PersonalData) => void;
   isSaving: boolean;
 }) {
+  const { data: referenceOptions } = usePersonalReferenceOptions();
   const {
     register,
     handleSubmit,
@@ -106,7 +104,7 @@ export function PersonalStep({
             >
               <select {...register("country")} className={formInputClassName}>
                 <option value="">Pilih negara asal</option>
-                {countryOptionsMock.map((item) => (
+                {referenceOptions?.countries.map((item) => (
                   <option key={item} value={item}>
                     {item}
                   </option>
@@ -170,7 +168,7 @@ export function PersonalStep({
         <FormControl label="Agama" error={errors.religion?.message}>
           <select {...register("religion")} className={formInputClassName}>
             <option value="">Pilih agama</option>
-            {religionOptionsMock.map((religion) => (
+            {referenceOptions?.religions.map((religion) => (
               <option key={religion} value={religion}>
                 {religion}
               </option>
