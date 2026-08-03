@@ -96,7 +96,7 @@ export function PmbRegistrationProvider({
           const selectionChanged =
             current.selection &&
             (current.selection.programId !== selection.programId ||
-              current.selection.studySystem !== selection.studySystem ||
+              current.selection.studySystemId !== selection.studySystemId ||
               current.selection.admissionPathId !== selection.admissionPathId);
 
           return {

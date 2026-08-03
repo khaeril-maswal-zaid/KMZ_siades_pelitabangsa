@@ -6,21 +6,13 @@ import {
   getPersonalReferenceOptions,
   getPersonalReferenceOptionsMock,
   getRegistrationReferenceOptions,
-  getRegistrationReferenceOptionsMock,
 } from "@/features/pmb/services/reference.service";
 
 export function useRegistrationReferenceOptions() {
-  const mockMode = isPmbMockMode();
   return useQuery({
-    queryKey: [
-      "pmb",
-      "reference",
-      "registration-options",
-      mockMode ? "mock" : "api",
-    ],
+    queryKey: ["pmb", "reference", "registration-options", "api"],
     queryFn: getRegistrationReferenceOptions,
-    initialData: mockMode ? getRegistrationReferenceOptionsMock : undefined,
-    staleTime: mockMode ? Number.POSITIVE_INFINITY : 10 * 60 * 1000,
+    staleTime: 10 * 60 * 1000,
   });
 }
 

@@ -22,6 +22,13 @@ import {
   getStudyLevels,
   resolveStudySelection,
 } from "@/features/pmb/utils/study-selection";
+import { getApiErrorMessage } from "@/lib/api-error";
+
+const studySessionLabels: Record<string, string> = {
+  morning: "Reguler Pagi",
+  evening: "Reguler Malam",
+  weekend: "Akhir Pekan",
+};
 
 export function ProgramSelectionPage({
   initialProgramId,
@@ -30,13 +37,16 @@ export function ProgramSelectionPage({
 }) {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
-  const { data } = usePmbLanding();
-  const { data: referenceOptions } = useRegistrationReferenceOptions();
+  const landingQuery = usePmbLanding();
+  const referenceQuery = useRegistrationReferenceOptions();
+  const { data } = landingQuery;
+  const { data: referenceOptions } = referenceQuery;
   const { applicant, isReady, setSelection } = usePmbRegistration();
   const [changedProgramId, setChangedProgramId] = useState<string | null>(null);
   const [isChangingProgram, setIsChangingProgram] = useState(false);
   const [selectedLevel, setSelectedLevel] = useState<string>();
-  const [selectedStudySystem, setSelectedStudySystem] = useState("");
+  const [selectedCampus, setSelectedCampus] = useState("");
+  const [selectedSession, setSelectedSession] = useState("");
   const [selectedAdmissionPathId, setSelectedAdmissionPathId] = useState("");
 
   const levels = useMemo(() => (data ? getStudyLevels(data) : []), [data]);
@@ -61,12 +71,38 @@ export function ProgramSelectionPage({
   const selectedAdmissionPath = referenceOptions?.admissionPaths.find(
     (path) => path.id === selectedAdmissionPathId,
   );
+
+  const campuses = useMemo(
+    () =>
+      referenceOptions
+        ? Array.from(
+            new Set(
+              referenceOptions.studySystems.map((system) => system.campus),
+            ),
+          )
+        : [],
+    [referenceOptions],
+  );
+
+  const availableStudySystems = useMemo(
+    () =>
+      referenceOptions?.studySystems.filter(
+        (system) => system.campus === selectedCampus,
+      ) ?? [],
+    [referenceOptions, selectedCampus],
+  );
+
+  const selectedStudySystem = availableStudySystems.find(
+    (system) => system.session === selectedSession,
+  );
+
   const selectedStudy = useMemo<StudySelection | null>(
     () =>
       baseSelection
         ? {
             ...baseSelection,
-            studySystem: selectedStudySystem,
+            studySystemId: selectedStudySystem?.id ?? "",
+            studySystem: selectedStudySystem?.name ?? "",
             admissionPathId: selectedAdmissionPath?.id ?? "",
             admissionPathName: selectedAdmissionPath?.name ?? "",
             admissionPathDescription: selectedAdmissionPath?.description ?? "",
@@ -74,9 +110,10 @@ export function ProgramSelectionPage({
         : null,
     [baseSelection, selectedAdmissionPath, selectedStudySystem],
   );
+
   const canContinue = Boolean(
     selectedStudy?.programId &&
-    selectedStudy.studySystem &&
+    selectedStudy.studySystemId &&
     selectedStudy.admissionPathId,
   );
 
@@ -86,7 +123,7 @@ export function ProgramSelectionPage({
       return;
     }
 
-    if (!selectedStudy.studySystem) {
+    if (!selectedStudy.studySystemId) {
       toast.error("Pilih sistem kuliah terlebih dahulu.");
       return;
     }
@@ -99,6 +136,39 @@ export function ProgramSelectionPage({
     setSelection(selectedStudy);
     router.push(
       isAuthenticated && applicant ? "/dashboard" : "/pendaftaran/registrasi",
+    );
+  }
+
+  const queryError = landingQuery.error ?? referenceQuery.error;
+
+  if (queryError) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-[#f5f8fd] px-5">
+        <div
+          role="alert"
+          className="w-full max-w-md rounded-[28px] border border-rose-100 bg-white p-6 text-center shadow-[0_20px_60px_rgba(30,64,110,0.1)]"
+        >
+          <h1 className="text-lg font-bold text-slate-950">
+            Data pilihan belum berhasil dimuat
+          </h1>
+          <p className="mt-2 text-sm leading-6 text-slate-500">
+            {getApiErrorMessage(
+              queryError,
+              "Terjadi kendala saat memuat program dan pilihan pendaftaran.",
+            )}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              void landingQuery.refetch();
+              void referenceQuery.refetch();
+            }}
+            className="mt-5 min-h-11 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white transition-colors hover:bg-blue-700"
+          >
+            Coba lagi
+          </button>
+        </div>
+      </div>
     );
   }
 
@@ -268,27 +338,71 @@ export function ProgramSelectionPage({
             title="Pilih lokasi dan waktu belajar."
             description="Pilih sistem kuliah yang paling realistis dengan jadwal harianmu."
           >
-            <div className="grid gap-2 sm:grid-cols-3" role="radiogroup">
-              {referenceOptions.studySystems.map((system) => {
-                const selected = selectedStudySystem === system;
+            <div>
+              <p className="mb-2 text-[11px] font-bold text-slate-500">
+                Kampus
+              </p>
+              <div
+                className="grid gap-2 sm:grid-cols-3"
+                role="radiogroup"
+                aria-label="Pilih kampus"
+              >
+                {campuses.map((campus) => {
+                  const selected = selectedCampus === campus;
 
-                return (
-                  <button
-                    key={system}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    onClick={() => setSelectedStudySystem(system)}
-                    className={`min-h-12 rounded-2xl border px-3 text-left text-xs font-extrabold leading-4 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                      selected
-                        ? "border-blue-600 bg-blue-50 text-blue-700 shadow-[0_8px_22px_rgba(37,99,235,0.1)]"
-                        : "border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:bg-slate-50"
-                    }`}
-                  >
-                    {system}
-                  </button>
-                );
-              })}
+                  return (
+                    <button
+                      key={campus}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => {
+                        setSelectedCampus(campus);
+                        setSelectedSession("");
+                      }}
+                      className={`min-h-12 rounded-2xl border px-3 text-left text-xs font-extrabold leading-4 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                        selected
+                          ? "border-blue-600 bg-blue-50 text-blue-700 shadow-[0_8px_22px_rgba(37,99,235,0.1)]"
+                          : "border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:bg-slate-50"
+                      }`}
+                    >
+                      {campus}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="mt-4">
+              <p className="mb-2 text-[11px] font-bold text-slate-500">
+                Waktu kuliah
+              </p>
+              <div
+                className="grid gap-2 sm:grid-cols-3"
+                role="radiogroup"
+                aria-label="Pilih waktu kuliah"
+              >
+                {availableStudySystems.map((system) => {
+                  const selected = selectedSession === system.session;
+
+                  return (
+                    <button
+                      key={system.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => setSelectedSession(system.session)}
+                      className={`min-h-12 rounded-2xl border px-3 text-left text-xs font-extrabold leading-4 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                        selected
+                          ? "border-blue-600 bg-blue-50 text-blue-700 shadow-[0_8px_22px_rgba(37,99,235,0.1)]"
+                          : "border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:bg-slate-50"
+                      }`}
+                    >
+                      {studySessionLabels[system.session] ?? system.name}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </ChoiceSection>
 

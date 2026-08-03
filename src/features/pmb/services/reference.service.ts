@@ -2,11 +2,11 @@ import {
   countryOptionsMock,
   religionOptionsMock,
 } from "@/features/pmb/mocks/application-form.mock";
-import {
-  admissionPaths,
-  studySystems,
-} from "@/features/pmb/constants/registration-options";
 import { isPmbMockMode } from "@/features/pmb/services/pmb.service";
+import {
+  getMasterAdmissionPaths,
+  getMasterClassSchedules,
+} from "@/features/pmb/services/master-data.service";
 import type {
   PersonalReferenceOptions,
   RegistrationReferenceOptions,
@@ -18,23 +18,16 @@ import {
   type JsonApiSingleDocument,
 } from "@/lib/json-api";
 
-export function getRegistrationReferenceOptionsMock(): RegistrationReferenceOptions {
-  return { studySystems, admissionPaths };
-}
-
 export async function getRegistrationReferenceOptions(): Promise<RegistrationReferenceOptions> {
-  if (isPmbMockMode()) {
-    return getRegistrationReferenceOptionsMock();
-  }
+  const [classSchedules, masterAdmissionPaths] = await Promise.all([
+    getMasterClassSchedules(),
+    getMasterAdmissionPaths(),
+  ]);
 
-  const response = await api.get<
-    JsonApiSingleDocument<JsonApiResource<RegistrationReferenceOptions>>
-  >("/pmb/references/registration-options");
-  const options = normalizeSingle(response.data);
-  if (!options) {
-    throw new Error("Opsi registrasi tidak ditemukan pada respons backend.");
-  }
-  return options;
+  return {
+    studySystems: classSchedules,
+    admissionPaths: masterAdmissionPaths,
+  };
 }
 
 export function getPersonalReferenceOptionsMock(): PersonalReferenceOptions {

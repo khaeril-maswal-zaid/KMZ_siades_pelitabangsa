@@ -13,6 +13,20 @@ export type MasterStudyProgram = {
   faculty: MasterFaculty;
 };
 
+export type MasterClassSchedule = {
+  id: string;
+  name: string;
+  campus: string;
+  session: string;
+};
+
+export type MasterAdmissionPath = {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+};
+
 export type MasterProvince = {
   id: string;
   code: string;

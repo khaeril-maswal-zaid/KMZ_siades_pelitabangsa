@@ -1,7 +1,4 @@
-import type {
-  ApplicantSession,
-  StudySelection,
-} from "@/features/pmb/types/registration.types";
+import type { ApplicantSession } from "@/features/pmb/types/registration.types";
 
 export type LoginRequest = {
   email: string;
@@ -14,18 +11,9 @@ export type RegisterUserRequest = {
   phone: string;
   password: string;
   password_confirmation: string;
-  selection?: StudySelection;
-  level?: string;
-  faculty?: string;
-  program_id?: string;
-  program_name?: string;
-  study_system?: string;
-  admission_path_id?: string;
-  admission_path_name?: string;
-  admission_path_description?: string;
-  wave_id?: string;
-  wave_name?: string;
-  registration_fee?: number;
+  study_program_id: string;
+  class_schedule_id: string;
+  admission_path_id: string;
 };
 
 export type AuthUser = {

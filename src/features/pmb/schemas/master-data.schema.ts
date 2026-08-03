@@ -22,7 +22,7 @@ const studyProgramResourceSchema = identifierSchema.extend({
   attributes: z.object({
     name: z.string().min(1),
     code: z.string().min(1),
-    level: z.string().min(1),
+    level: z.string().trim().min(1).nullish(),
     accreditation: z.string().min(1),
   }),
   relationships: z.object({
@@ -39,7 +39,7 @@ export const normalizedStudyProgramSchema = z.object({
   id: z.string().min(1),
   type: z.literal("master_study_programs"),
   name: z.string().min(1),
-  level: z.string().min(1),
+  level: z.string().trim().min(1).nullish(),
   code: z.string().min(1),
   accreditation: z.string().min(1),
   faculty: z.object({
@@ -48,6 +48,48 @@ export const normalizedStudyProgramSchema = z.object({
     name: z.string().min(1),
     code: z.string().min(1),
   }),
+});
+
+const classScheduleResourceSchema = identifierSchema.extend({
+  type: z.literal("master_class_schedules"),
+  attributes: z.object({
+    name: z.string().min(1),
+    campus: z.string().min(1),
+    session: z.string().min(1),
+  }),
+});
+
+export const classScheduleDocumentSchema = z.object({
+  data: z.array(classScheduleResourceSchema),
+});
+
+export const normalizedClassScheduleSchema = z.object({
+  id: z.string().min(1),
+  type: z.literal("master_class_schedules"),
+  name: z.string().min(1),
+  campus: z.string().min(1),
+  session: z.string().min(1),
+});
+
+const admissionPathResourceSchema = identifierSchema.extend({
+  type: z.literal("master_admission_paths"),
+  attributes: z.object({
+    code: z.string().min(1),
+    name: z.string().min(1),
+    description: z.string().min(1),
+  }),
+});
+
+export const admissionPathDocumentSchema = z.object({
+  data: z.array(admissionPathResourceSchema),
+});
+
+export const normalizedAdmissionPathSchema = z.object({
+  id: z.string().min(1),
+  type: z.literal("master_admission_paths"),
+  code: z.string().min(1),
+  name: z.string().min(1),
+  description: z.string().min(1),
 });
 
 const provinceResourceSchema = identifierSchema.extend({
@@ -130,4 +172,8 @@ export const normalizedVillageSchema = z.object({
 });
 
 export type StudyProgramDocument = z.infer<typeof studyProgramDocumentSchema>;
+export type ClassScheduleDocument = z.infer<
+  typeof classScheduleDocumentSchema
+>;
+export type AdmissionPathDocument = z.infer<typeof admissionPathDocumentSchema>;
 export type VillageDocument = z.infer<typeof villageDocumentSchema>;

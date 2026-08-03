@@ -46,6 +46,7 @@ export function resolveStudySelection(
     faculty: program.faculty,
     programId: program.id,
     programName: program.name,
+    studySystemId: "",
     studySystem: "",
     admissionPathId: "",
     admissionPathName: "",

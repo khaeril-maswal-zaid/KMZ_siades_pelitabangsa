@@ -16,7 +16,7 @@ import { getStudyLevels } from "@/features/pmb/utils/study-selection";
 
 export type StudySelectionDialogValues = {
   programId: string;
-  studySystem: string;
+  studySystemId: string;
   admissionPathId: string;
 };
 
@@ -38,7 +38,9 @@ export function StudyProgramDialog({
   const { data: referenceOptions } = useRegistrationReferenceOptions();
   const [activeLevel, setActiveLevel] = useState(currentSelection.level);
   const [programId, setProgramId] = useState(currentSelection.programId);
-  const [studySystem, setStudySystem] = useState(currentSelection.studySystem);
+  const [studySystemId, setStudySystemId] = useState(
+    currentSelection.studySystemId,
+  );
   const [admissionPathId, setAdmissionPathId] = useState(
     currentSelection.admissionPathId,
   );
@@ -53,7 +55,7 @@ export function StudyProgramDialog({
   );
   const hasChanges =
     programId !== currentSelection.programId ||
-    studySystem !== currentSelection.studySystem ||
+    studySystemId !== currentSelection.studySystemId ||
     admissionPathId !== currentSelection.admissionPathId;
 
   useEffect(() => {
@@ -218,21 +220,21 @@ export function StudyProgramDialog({
           >
             <div className="grid gap-2 sm:grid-cols-3" role="radiogroup">
               {referenceOptions.studySystems.map((system) => {
-                const selected = studySystem === system;
+                const selected = studySystemId === system.id;
                 return (
                   <button
-                    key={system}
+                    key={system.id}
                     type="button"
                     role="radio"
                     aria-checked={selected}
-                    onClick={() => setStudySystem(system)}
+                    onClick={() => setStudySystemId(system.id)}
                     className={`min-h-11 rounded-2xl border px-3 text-left text-xs font-extrabold leading-4 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                       selected
                         ? "border-blue-600 bg-blue-50 text-blue-700"
                         : "border-slate-200 text-slate-600 hover:border-blue-200 hover:bg-slate-50"
                     }`}
                   >
-                    {system}
+                    {system.name}
                   </button>
                 );
               })}
@@ -296,11 +298,11 @@ export function StudyProgramDialog({
           </button>
           <button
             type="button"
-            disabled={!programId || !studySystem || !admissionPathId || !hasChanges}
+            disabled={!programId || !studySystemId || !admissionPathId || !hasChanges}
             onClick={() =>
               onConfirm({
                 programId,
-                studySystem,
+                studySystemId,
                 admissionPathId,
               })
             }

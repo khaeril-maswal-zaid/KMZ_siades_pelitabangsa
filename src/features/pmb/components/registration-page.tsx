@@ -56,7 +56,7 @@ export function RegistrationPage() {
   useEffect(() => {
     if (
       isReady &&
-      (!selection || !selection.studySystem || !selection.admissionPathId)
+      (!selection || !selection.studySystemId || !selection.admissionPathId)
     ) {
       router.replace("/pendaftaran/pilih-program");
     }
@@ -71,7 +71,7 @@ export function RegistrationPage() {
   ].filter(Boolean).length;
 
   async function onSubmit(values: RegistrationFormValues) {
-    if (!selection || !selection.studySystem || !selection.admissionPathId) {
+    if (!selection || !selection.studySystemId || !selection.admissionPathId) {
       toast.error("Lengkapi pilihan program studi terlebih dahulu.");
       router.push("/pendaftaran/pilih-program");
       return;
@@ -105,7 +105,7 @@ export function RegistrationPage() {
   if (
     !isReady ||
     !selection ||
-    !selection.studySystem ||
+    !selection.studySystemId ||
     !selection.admissionPathId
   ) {
     return (

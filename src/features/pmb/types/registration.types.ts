@@ -3,6 +3,7 @@ export type StudySelection = {
   faculty: string;
   programId: string;
   programName: string;
+  studySystemId: string;
   studySystem: string;
   admissionPathId: string;
   admissionPathName: string;

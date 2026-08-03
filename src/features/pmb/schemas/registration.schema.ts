@@ -44,6 +44,7 @@ export const studySelectionSchema = z.object({
   faculty: z.string().min(1),
   programId: z.string().min(1),
   programName: z.string().min(1),
+  studySystemId: z.string().default(""),
   studySystem: z.string().default(""),
   admissionPathId: z.string().default(""),
   admissionPathName: z.string().default(""),

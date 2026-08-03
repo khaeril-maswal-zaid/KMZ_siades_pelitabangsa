@@ -64,7 +64,7 @@ export function DashboardPage() {
       return;
     }
 
-    if (!selection || !selection.studySystem || !selection.admissionPathId) {
+    if (!selection || !selection.studySystemId || !selection.admissionPathId) {
       router.replace("/pendaftaran/pilih-program");
     } else if (!applicant) {
       router.replace("/pendaftaran/registrasi");
@@ -74,7 +74,7 @@ export function DashboardPage() {
   if (
     !isReady ||
     !selection ||
-    !selection.studySystem ||
+    !selection.studySystemId ||
     !selection.admissionPathId ||
     !applicant ||
     !data ||
@@ -102,17 +102,29 @@ export function DashboardPage() {
     const admissionPath = referenceOptions.admissionPaths.find(
       (path) => path.id === values.admissionPathId,
     );
+
+    const studySystem = referenceOptions.studySystems.find(
+      (system) => system.id === values.studySystemId,
+    );
+
     if (!nextSelection) {
       toast.error("Program studi belum berhasil dipilih.");
       return;
     }
+
     if (!admissionPath) {
       toast.error("Jalur masuk belum berhasil dipilih.");
       return;
     }
+
+    if (!studySystem) {
+      toast.error("Sistem kuliah belum berhasil dipilih.");
+      return;
+    }
     setSelection({
       ...nextSelection,
-      studySystem: values.studySystem,
+      studySystemId: studySystem.id,
+      studySystem: studySystem.name,
       admissionPathId: admissionPath.id,
       admissionPathName: admissionPath.name,
       admissionPathDescription: admissionPath.description,
