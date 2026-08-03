@@ -26,6 +26,7 @@ import type {
   Citizenship,
   VillageOption,
 } from "@/features/pmb/types/application-form.types";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 export function AddressStep({
   citizenship,
@@ -42,8 +43,12 @@ export function AddressStep({
 }) {
   const [searchQuery, setSearchQuery] = useState(defaultValues.villageName);
   const deferredQuery = useDeferredValue(searchQuery);
-  const { data: villages = [], isFetching } =
-    useVillageSearch(deferredQuery);
+  const {
+    data: villages = [],
+    error: villageSearchError,
+    isError: isVillageSearchError,
+    isFetching,
+  } = useVillageSearch(deferredQuery);
   const {
     register,
     handleSubmit,
@@ -139,6 +144,15 @@ export function AddressStep({
               </div>
             </FormControl>
 
+            {isVillageSearchError && (
+              <p className="mt-2 text-xs font-semibold text-rose-600">
+                {getApiErrorMessage(
+                  villageSearchError,
+                  "Data desa belum dapat dimuat. Silakan coba kembali.",
+                )}
+              </p>
+            )}
+
             {!selectedVillageId &&
               searchQuery.trim().length >= 2 &&
               villages.length > 0 && (
@@ -232,7 +246,7 @@ function LocationDetail({ label, value }: { label: string; value: string }) {
       <dt className="text-[10px] font-bold uppercase tracking-wide text-emerald-700/70">
         {label}
       </dt>
-      <dd className="mt-1 text-xs font-bold text-slate-800">{value}</dd>
+      <dd className="mt-1 text-xs font-bold text-slate-800">{value || "-"}</dd>
     </div>
   );
 }

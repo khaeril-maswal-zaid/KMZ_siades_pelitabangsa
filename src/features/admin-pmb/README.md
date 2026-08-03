@@ -13,7 +13,7 @@ Saat Laravel REST API tersedia, kontrak yang telah disiapkan adalah:
 - `GET /admin/pmb/applicants/:id`
 - `POST /admin/pmb/applicants/:id/review`
 
-Matikan mock mode untuk mengarahkan service ke Axios client yang sama dengan fitur PMB lain. Bentuk response mengikuti tipe pada `types/admin.types.ts`, sehingga komponen tidak perlu diubah.
+Matikan mock mode untuk mengarahkan service ke Axios client yang sama dengan fitur PMB lain. Service mengharapkan dokumen JSON:API dan menormalisasi `attributes`, `relationships`, serta `included` sebelum data diteruskan ke komponen.
 
 ## Area kerja
 

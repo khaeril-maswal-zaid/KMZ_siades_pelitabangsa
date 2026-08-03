@@ -1,22 +1,26 @@
-import { mapPmbLandingResponse } from "@/features/pmb/mappers/pmb-landing.mapper";
+import {
+  mapMasterStudyProgramsToPmb,
+  mapPmbLandingMockResponse,
+} from "@/features/pmb/mappers/pmb-landing.mapper";
 import { pmbLandingMockResponse } from "@/features/pmb/mocks/pmb-landing.mock";
+import { getMasterStudyPrograms } from "@/features/pmb/services/master-data.service";
 import type { PmbLandingData } from "@/features/pmb/types/pmb.types";
-import api from "@/lib/axios";
 
 export function isPmbMockMode() {
   return process.env.NEXT_PUBLIC_USE_MOCK_API !== "false";
 }
 
 export function getPmbLandingMockData(): PmbLandingData {
-  return mapPmbLandingResponse(pmbLandingMockResponse);
+  return mapPmbLandingMockResponse(pmbLandingMockResponse);
 }
 
 export async function getPmbLandingData(): Promise<PmbLandingData> {
-  if (isPmbMockMode()) {
-    return getPmbLandingMockData();
-  }
+  const masterPrograms = await getMasterStudyPrograms();
 
-  const response = await api.get<unknown>("/pmb/landing");
+  console.log(masterPrograms);
 
-  return mapPmbLandingResponse(response.data);
+  return {
+    ...getPmbLandingMockData(),
+    programs: mapMasterStudyProgramsToPmb(masterPrograms),
+  };
 }

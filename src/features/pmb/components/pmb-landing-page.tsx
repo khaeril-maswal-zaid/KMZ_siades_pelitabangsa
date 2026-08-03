@@ -272,6 +272,7 @@ export function PmbLandingPage() {
       data ? Array.from(new Set(data.programs.map((item) => item.level))) : [],
     [data],
   );
+
   const [selectedLevel, setSelectedLevel] = useState<string>();
   const activeLevel = selectedLevel ?? levels[0];
   const visiblePrograms = useMemo(

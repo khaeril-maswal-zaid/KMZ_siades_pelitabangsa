@@ -8,8 +8,13 @@ import type {
 } from "@/features/admin-pmb/types/admin.types";
 import { isPmbMockMode } from "@/features/pmb/services/pmb.service";
 import api from "@/lib/axios";
-
-type ApiResponse<T> = { data: T };
+import {
+  normalizeCollection,
+  normalizeSingle,
+  type JsonApiCollectionDocument,
+  type JsonApiResource,
+  type JsonApiSingleDocument,
+} from "@/lib/json-api";
 
 let mockApplicantsState: AdminApplicant[] = adminApplicantsMock.map(
   (applicant) => ({
@@ -29,10 +34,14 @@ export async function getAdminDashboard(): Promise<AdminDashboardData> {
     return getAdminDashboardMockData();
   }
 
-  const response = await api.get<ApiResponse<AdminDashboardData>>(
-    "/admin/pmb/dashboard",
-  );
-  return response.data.data;
+  const response = await api.get<
+    JsonApiSingleDocument<JsonApiResource<AdminDashboardData>>
+  >("/admin/pmb/dashboard");
+  const dashboard = normalizeSingle(response.data);
+  if (!dashboard) {
+    throw new Error("Data dashboard admin tidak ditemukan.");
+  }
+  return dashboard;
 }
 
 export function getAdminApplicantsMockData(
@@ -76,11 +85,10 @@ export async function getAdminApplicants(
     return getAdminApplicantsMockData(filters);
   }
 
-  const response = await api.get<ApiResponse<AdminApplicant[]>>(
-    "/admin/pmb/applicants",
-    { params: filters },
-  );
-  return response.data.data;
+  const response = await api.get<
+    JsonApiCollectionDocument<JsonApiResource<AdminApplicant>>
+  >("/admin/pmb/applicants", { params: filters });
+  return normalizeCollection(response.data);
 }
 
 export function getAdminApplicantMockData(
@@ -100,10 +108,12 @@ export async function getAdminApplicant(
     return getAdminApplicantMockData(applicantId);
   }
 
-  const response = await api.get<ApiResponse<AdminApplicant>>(
+  const response = await api.get<
+    JsonApiSingleDocument<JsonApiResource<AdminApplicant>>
+  >(
     `/admin/pmb/applicants/${applicantId}`,
   );
-  return response.data.data;
+  return normalizeSingle(response.data);
 }
 
 export async function submitApplicantReview(
@@ -160,9 +170,15 @@ export async function submitApplicantReview(
     return updated;
   }
 
-  const response = await api.post<ApiResponse<AdminApplicant>>(
+  const response = await api.post<
+    JsonApiSingleDocument<JsonApiResource<AdminApplicant>>
+  >(
     `/admin/pmb/applicants/${payload.applicantId}/review`,
     payload,
   );
-  return response.data.data;
+  const applicant = normalizeSingle(response.data);
+  if (!applicant) {
+    throw new Error("Data pendaftar tidak ditemukan pada respons backend.");
+  }
+  return applicant;
 }

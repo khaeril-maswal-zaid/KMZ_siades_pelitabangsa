@@ -1,9 +1,8 @@
-import type { PmbLandingApiResponse } from "@/features/pmb/schemas/pmb-landing.schema";
+import type { PmbLandingMockResponse } from "@/features/pmb/schemas/pmb-landing.schema";
 
 /**
- * Bentuk data ini sengaja mengikuti kontrak JSON Laravel (snake_case).
- * Ketika backend tersedia, endpoint GET /pmb/landing cukup mengembalikan
- * struktur yang sama dan service tidak perlu mengubah komponen UI.
+ * Data presentasi non-master untuk UI landing. Ini bukan kontrak API.
+ * Seluruh response Laravel harus diproses sebagai dokumen JSON:API.
  */
 export const pmbLandingMockResponse = {
   data: {
@@ -220,4 +219,4 @@ export const pmbLandingMockResponse = {
       },
     ],
   },
-} satisfies PmbLandingApiResponse;
+} satisfies PmbLandingMockResponse;

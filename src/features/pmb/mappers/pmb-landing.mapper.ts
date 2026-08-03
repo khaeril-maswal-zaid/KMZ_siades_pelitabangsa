@@ -1,8 +1,9 @@
-import { pmbLandingApiResponseSchema } from "@/features/pmb/schemas/pmb-landing.schema";
+import { pmbLandingMockResponseSchema } from "@/features/pmb/schemas/pmb-landing.schema";
+import type { MasterStudyProgram } from "@/features/pmb/types/master-data.types";
 import type { PmbLandingData } from "@/features/pmb/types/pmb.types";
 
-export function mapPmbLandingResponse(input: unknown): PmbLandingData {
-  const { data } = pmbLandingApiResponseSchema.parse(input);
+export function mapPmbLandingMockResponse(input: unknown): PmbLandingData {
+  const { data } = pmbLandingMockResponseSchema.parse(input);
 
   return {
     campus: {
@@ -32,4 +33,19 @@ export function mapPmbLandingResponse(input: unknown): PmbLandingData {
       })),
     faqs: data.faqs,
   };
+}
+
+const programAccents = ["blue", "cyan", "indigo", "sky"] as const;
+
+export function mapMasterStudyProgramsToPmb(
+  programs: MasterStudyProgram[],
+): PmbLandingData["programs"] {
+  return programs.map((program, index) => ({
+    id: program.id,
+    level: program.level,
+    faculty: program.faculty.name,
+    name: program.name,
+    description: `${program.name} (${program.code}) dengan akreditasi ${program.accreditation}.`,
+    accent: programAccents[index % programAccents.length],
+  }));
 }

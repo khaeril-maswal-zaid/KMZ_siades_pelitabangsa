@@ -59,9 +59,7 @@ export function PmbFlowShell({
     try {
       await logout.mutateAsync();
       toast.success("Logout berhasil.");
-    } catch (error) {
-      console.error("Logout error:", error);
-
+    } catch {
       toast.warning(
         "Sesi lokal sudah ditutup, tetapi server belum merespons logout.",
       );

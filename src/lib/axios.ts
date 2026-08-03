@@ -11,7 +11,7 @@ if (!apiBaseUrl) {
 const api = axios.create({
   baseURL: apiBaseUrl,
   headers: {
-    Accept: "application/json",
+    Accept: "application/vnd.api+json, application/json",
     "Content-Type": "application/json",
   },
 });

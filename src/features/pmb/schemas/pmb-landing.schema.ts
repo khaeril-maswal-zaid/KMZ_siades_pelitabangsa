@@ -9,7 +9,7 @@ const admissionStepIconSchema = z.enum([
   "form",
 ]);
 
-export const pmbLandingApiResponseSchema = z.object({
+export const pmbLandingMockResponseSchema = z.object({
   data: z.object({
     campus: z.object({
       institution_type: z.string().min(1),
@@ -60,6 +60,6 @@ export const pmbLandingApiResponseSchema = z.object({
   }),
 });
 
-export type PmbLandingApiResponse = z.infer<
-  typeof pmbLandingApiResponseSchema
+export type PmbLandingMockResponse = z.infer<
+  typeof pmbLandingMockResponseSchema
 >;

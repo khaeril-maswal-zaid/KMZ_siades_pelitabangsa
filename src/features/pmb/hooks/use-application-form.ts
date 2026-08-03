@@ -9,10 +9,13 @@ import {
 } from "@/features/pmb/services/application-form.service";
 
 export function useVillageSearch(query: string) {
+  const normalizedQuery = query.trim().toLocaleLowerCase("id-ID");
+
   return useQuery({
-    queryKey: ["pmb", "reference", "villages", query],
-    queryFn: () => searchVillages(query),
-    enabled: query.trim().length >= 2,
+    queryKey: ["pmb", "master", "villages", normalizedQuery],
+    queryFn: () => searchVillages(normalizedQuery),
+    enabled: normalizedQuery.length >= 2,
+    retry: 1,
     staleTime: 10 * 60 * 1000,
   });
 }

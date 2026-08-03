@@ -20,6 +20,11 @@ oleh request interceptor sebagai `Authorization: Bearer {token}`. Token tidak
 disalin ke state registrasi atau `localStorage`. Respons Laravel JSON:API
 divalidasi dan dipetakan sebelum masuk ke komponen.
 
+Semua resource JSON:API dinormalisasi melalui `lib/json-api.ts`. Resolver
+mencari detail relationship memakai compound key `type:id`, sehingga relasi
+bertingkat seperti village -> district -> regency -> province dapat dibentuk
+dari `relationships` dan `included` tanpa membaca foreign key attributes.
+
 ## Mode dummy PMB
 
 Gunakan konfigurasi berikut selama backend belum tersedia:
@@ -28,8 +33,9 @@ Gunakan konfigurasi berikut selama backend belum tersedia:
 NEXT_PUBLIC_USE_MOCK_API=true
 ```
 
-Data landing dan program studi berada di `mocks/pmb-landing.mock.ts`. Progres
-dashboard sementara berada di `mocks/registration.mock.ts`.
+Data landing non-master berada di `mocks/pmb-landing.mock.ts`. Program studi
+dan pencarian desa sudah menggunakan master API Laravel. Progres dashboard
+sementara berada di `mocks/registration.mock.ts`.
 Metode pembayaran berada di `mocks/payment.mock.ts`, sedangkan referensi
 wilayah dan sekolah berada di `mocks/application-form.mock.ts`.
 
@@ -54,14 +60,14 @@ NEXT_PUBLIC_API_URL=https://domain-api.example/api
 
 Kontrak endpoint yang sudah disiapkan:
 
-- `GET /pmb/landing` untuk profil kampus, gelombang, biaya, dan program studi.
+- `GET /master/studi-program?include=faculty` untuk program studi dan fakultas.
 - `GET /pmb/camaba/dashboard` untuk status dan progres pendaftaran.
 - `GET /pmb/payment-methods` untuk daftar metode pembayaran.
 - `GET /pmb/references/registration-options` untuk sistem kuliah dan jalur masuk.
 - `GET /pmb/references/personal-options` untuk pilihan negara dan agama.
 - `POST /pmb/camaba/payments/virtual-account` untuk membuat Virtual Account.
 - `POST /pmb/camaba/payments/simulate-success` untuk simulasi pembayaran.
-- `GET /pmb/references/villages` untuk pencarian desa/kelurahan.
+- `GET /master/wilayah-indonesia/{search}?include=district` untuk pencarian desa/kelurahan beserta rantai wilayahnya.
 - `GET /pmb/references/schools/{npsn}` untuk pencarian sekolah.
 - `PUT /pmb/camaba/application/draft` untuk autosave draft formulir.
 - `POST /pmb/camaba/application/submit` untuk mengirim formulir.
@@ -70,6 +76,7 @@ Respons submit formulir mengembalikan `applicantNumber`, `submissionNumber`,
 `submittedAt`, dan `status`. Payload pembuatan Virtual Account menggunakan
 `accountId`, bukan Nomor Pendaftaran.
 
-Respons landing mengikuti schema di `schemas/pmb-landing.schema.ts`. Jika
-kontrak backend berubah, cukup sesuaikan schema, mapper, atau service terkait;
-komponen UI tidak perlu ditulis ulang.
+Dokumen program studi dan wilayah divalidasi melalui
+`schemas/master-data.schema.ts`, dinormalisasi, lalu dipetakan menjadi UI model.
+Jika kontrak backend berubah, cukup sesuaikan schema atau mapper terkait;
+komponen UI tidak membaca struktur JSON:API mentah.

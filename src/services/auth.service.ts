@@ -21,5 +21,5 @@ export async function registerUser(
 }
 
 export const logout = async (): Promise<void> => {
-  await api.delete("/auth/logout");
+  await api.post("/auth/logout");
 };

@@ -12,8 +12,11 @@ import type {
   RegistrationReferenceOptions,
 } from "@/features/pmb/types/reference.types";
 import api from "@/lib/axios";
-
-type ApiResponse<T> = { data: T };
+import {
+  normalizeSingle,
+  type JsonApiResource,
+  type JsonApiSingleDocument,
+} from "@/lib/json-api";
 
 export function getRegistrationReferenceOptionsMock(): RegistrationReferenceOptions {
   return { studySystems, admissionPaths };
@@ -24,10 +27,14 @@ export async function getRegistrationReferenceOptions(): Promise<RegistrationRef
     return getRegistrationReferenceOptionsMock();
   }
 
-  const response = await api.get<ApiResponse<RegistrationReferenceOptions>>(
-    "/pmb/references/registration-options",
-  );
-  return response.data.data;
+  const response = await api.get<
+    JsonApiSingleDocument<JsonApiResource<RegistrationReferenceOptions>>
+  >("/pmb/references/registration-options");
+  const options = normalizeSingle(response.data);
+  if (!options) {
+    throw new Error("Opsi registrasi tidak ditemukan pada respons backend.");
+  }
+  return options;
 }
 
 export function getPersonalReferenceOptionsMock(): PersonalReferenceOptions {
@@ -42,8 +49,12 @@ export async function getPersonalReferenceOptions(): Promise<PersonalReferenceOp
     return getPersonalReferenceOptionsMock();
   }
 
-  const response = await api.get<ApiResponse<PersonalReferenceOptions>>(
-    "/pmb/references/personal-options",
-  );
-  return response.data.data;
+  const response = await api.get<
+    JsonApiSingleDocument<JsonApiResource<PersonalReferenceOptions>>
+  >("/pmb/references/personal-options");
+  const options = normalizeSingle(response.data);
+  if (!options) {
+    throw new Error("Opsi data diri tidak ditemukan pada respons backend.");
+  }
+  return options;
 }

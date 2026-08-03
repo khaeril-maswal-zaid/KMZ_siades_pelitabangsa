@@ -32,8 +32,6 @@ export function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  console.log(isAuthenticated, isReady, router);
-
   useEffect(() => {
     if (isReady && isAuthenticated) {
       router.replace("/dashboard");

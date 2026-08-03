@@ -1,7 +1,5 @@
-import {
-  schoolDirectoryMock,
-  villageOptionsMock,
-} from "@/features/pmb/mocks/application-form.mock";
+import { schoolDirectoryMock } from "@/features/pmb/mocks/application-form.mock";
+import { searchMasterVillages } from "@/features/pmb/services/master-data.service";
 import { isPmbMockMode } from "@/features/pmb/services/pmb.service";
 import type {
   ApplicationFormDraft,
@@ -10,29 +8,23 @@ import type {
   VillageOption,
 } from "@/features/pmb/types/application-form.types";
 import api from "@/lib/axios";
-
-type ApiResponse<T> = {
-  data: T;
-};
+import {
+  normalizeSingle,
+  type JsonApiResource,
+  type JsonApiSingleDocument,
+} from "@/lib/json-api";
 
 export async function searchVillages(query: string): Promise<VillageOption[]> {
-  if (isPmbMockMode()) {
-    await new Promise((resolve) => setTimeout(resolve, 350));
-    const normalizedQuery = query.trim().toLocaleLowerCase("id-ID");
-    if (normalizedQuery.length < 2) {
-      return [];
-    }
+  const villages = await searchMasterVillages(query);
 
-    return villageOptionsMock.filter((item) =>
-      item.name.toLocaleLowerCase("id-ID").includes(normalizedQuery),
-    );
-  }
-
-  const response = await api.get<ApiResponse<VillageOption[]>>(
-    "/pmb/references/villages",
-    { params: { search: query } },
-  );
-  return response.data.data;
+  return villages.map((village) => ({
+    id: village.id,
+    name: village.name,
+    district: village.district.name,
+    city: village.district.regency.name,
+    province: village.district.regency.province.name,
+    postalCode: "",
+  }));
 }
 
 export async function lookupSchool(
@@ -43,10 +35,12 @@ export async function lookupSchool(
     return schoolDirectoryMock.find((school) => school.npsn === npsn) ?? null;
   }
 
-  const response = await api.get<ApiResponse<SchoolLookupResult | null>>(
+  const response = await api.get<
+    JsonApiSingleDocument<JsonApiResource<SchoolLookupResult>>
+  >(
     `/pmb/references/schools/${npsn}`,
   );
-  return response.data.data;
+  return normalizeSingle(response.data);
 }
 
 export async function saveApplicationDraft(
@@ -57,11 +51,17 @@ export async function saveApplicationDraft(
     return { ...draft, updatedAt: new Date().toISOString() };
   }
 
-  const response = await api.put<ApiResponse<ApplicationFormDraft>>(
+  const response = await api.put<
+    JsonApiSingleDocument<JsonApiResource<ApplicationFormDraft>>
+  >(
     "/pmb/camaba/application/draft",
     draft,
   );
-  return response.data.data;
+  const savedDraft = normalizeSingle(response.data);
+  if (!savedDraft) {
+    throw new Error("Draft formulir tidak ditemukan pada respons backend.");
+  }
+  return savedDraft;
 }
 
 export async function submitApplicationForm(payload: {
@@ -81,9 +81,15 @@ export async function submitApplicationForm(payload: {
     };
   }
 
-  const response = await api.post<ApiResponse<ApplicationSubmission>>(
+  const response = await api.post<
+    JsonApiSingleDocument<JsonApiResource<ApplicationSubmission>>
+  >(
     "/pmb/camaba/application/submit",
     payload,
   );
-  return response.data.data;
+  const submission = normalizeSingle(response.data);
+  if (!submission) {
+    throw new Error("Data submission tidak ditemukan pada respons backend.");
+  }
+  return submission;
 }

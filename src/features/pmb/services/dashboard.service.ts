@@ -5,10 +5,15 @@ import type {
   PmbDashboardProgress,
 } from "@/features/pmb/types/registration.types";
 import api from "@/lib/axios";
+import {
+  normalizeSingle,
+  type JsonApiResource,
+  type JsonApiSingleDocument,
+} from "@/lib/json-api";
 
-type DashboardApiResponse = {
-  data: PmbDashboardData;
-};
+type DashboardApiDocument = JsonApiSingleDocument<
+  JsonApiResource<PmbDashboardData>
+>;
 
 export function getPmbDashboardMockData(
   progress: PmbDashboardProgress,
@@ -23,7 +28,13 @@ export async function getPmbDashboardData(
     return getPmbDashboardMockData(progress);
   }
 
-  const response = await api.get<DashboardApiResponse>("/pmb/camaba/dashboard");
+  const response = await api.get<DashboardApiDocument>(
+    "/pmb/camaba/dashboard",
+  );
+  const dashboard = normalizeSingle(response.data);
+  if (!dashboard) {
+    throw new Error("Data dashboard Camaba tidak ditemukan.");
+  }
 
-  return response.data.data;
+  return dashboard;
 }

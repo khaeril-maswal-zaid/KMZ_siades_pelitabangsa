@@ -3,7 +3,6 @@
 import { useQuery } from "@tanstack/react-query";
 import {
   getPmbLandingData,
-  getPmbLandingMockData,
   isPmbMockMode,
 } from "@/features/pmb/services/pmb.service";
 
@@ -19,7 +18,6 @@ export function usePmbLanding() {
   return useQuery({
     queryKey: pmbQueryKeys.landing(mockMode ? "mock" : "api"),
     queryFn: getPmbLandingData,
-    initialData: mockMode ? getPmbLandingMockData : undefined,
-    staleTime: mockMode ? Number.POSITIVE_INFINITY : 5 * 60 * 1000,
+    staleTime: 5 * 60 * 1000,
   });
 }

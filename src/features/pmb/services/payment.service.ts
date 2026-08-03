@@ -11,10 +11,13 @@ import type {
   VirtualAccount,
 } from "@/features/pmb/types/payment.types";
 import api from "@/lib/axios";
-
-type ApiResponse<T> = {
-  data: T;
-};
+import {
+  normalizeCollection,
+  normalizeSingle,
+  type JsonApiCollectionDocument,
+  type JsonApiResource,
+  type JsonApiSingleDocument,
+} from "@/lib/json-api";
 
 const CREATE_VA_DELAY = 1_400;
 const PAYMENT_DELAY = 1_800;
@@ -28,9 +31,10 @@ export async function getPaymentMethods(): Promise<PaymentMethod[]> {
     return getPaymentMethodsMockData();
   }
 
-  const response =
-    await api.get<ApiResponse<PaymentMethod[]>>("/pmb/payment-methods");
-  return response.data.data;
+  const response = await api.get<
+    JsonApiCollectionDocument<JsonApiResource<PaymentMethod>>
+  >("/pmb/payment-methods");
+  return normalizeCollection(response.data);
 }
 
 export async function generateVirtualAccount(
@@ -56,11 +60,17 @@ export async function generateVirtualAccount(
     };
   }
 
-  const response = await api.post<ApiResponse<VirtualAccount>>(
+  const response = await api.post<
+    JsonApiSingleDocument<JsonApiResource<VirtualAccount>>
+  >(
     "/pmb/camaba/payments/virtual-account",
     payload,
   );
-  return response.data.data;
+  const virtualAccount = normalizeSingle(response.data);
+  if (!virtualAccount) {
+    throw new Error("Virtual Account tidak ditemukan pada respons backend.");
+  }
+  return virtualAccount;
 }
 
 export async function simulateSuccessfulPayment(
@@ -78,9 +88,15 @@ export async function simulateSuccessfulPayment(
     };
   }
 
-  const response = await api.post<ApiResponse<PaymentReceipt>>(
+  const response = await api.post<
+    JsonApiSingleDocument<JsonApiResource<PaymentReceipt>>
+  >(
     "/pmb/camaba/payments/simulate-success",
     payload,
   );
-  return response.data.data;
+  const receipt = normalizeSingle(response.data);
+  if (!receipt) {
+    throw new Error("Bukti pembayaran tidak ditemukan pada respons backend.");
+  }
+  return receipt;
 }

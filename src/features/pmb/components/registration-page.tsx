@@ -77,9 +77,6 @@ export function RegistrationPage() {
       return;
     }
 
-    console.log(values);
-    return;
-
     try {
       const result = await registerApplicant.mutateAsync({
         selection,
