@@ -17,8 +17,6 @@ export function getPmbLandingMockData(): PmbLandingData {
 export async function getPmbLandingData(): Promise<PmbLandingData> {
   const masterPrograms = await getMasterStudyPrograms();
 
-  console.log(masterPrograms);
-
   return {
     ...getPmbLandingMockData(),
     programs: mapMasterStudyProgramsToPmb(masterPrograms),

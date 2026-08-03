@@ -22,6 +22,7 @@ const studyProgramResourceSchema = identifierSchema.extend({
   attributes: z.object({
     name: z.string().min(1),
     code: z.string().min(1),
+    level: z.string().min(1),
     accreditation: z.string().min(1),
   }),
   relationships: z.object({
