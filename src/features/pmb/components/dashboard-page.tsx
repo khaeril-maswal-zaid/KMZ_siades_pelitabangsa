@@ -38,6 +38,7 @@ const currencyFormatter = new Intl.NumberFormat("id-ID", {
 
 export function DashboardPage() {
   const router = useRouter();
+
   const {
     selection,
     applicant,
@@ -46,16 +47,20 @@ export function DashboardPage() {
     isReady,
     setSelection,
   } = usePmbRegistration();
+
   const [selectionDialogOpen, setSelectionDialogOpen] = useState(false);
+
   const paymentStatus = payment.receipt
     ? "paid"
     : payment.virtualAccount
       ? "generated"
       : "unpaid";
+
   const { data } = usePmbDashboard({
     paymentStatus,
     formSubmitted: Boolean(formSubmission),
   });
+
   const { data: landingData } = usePmbLanding();
   const { data: referenceOptions } = useRegistrationReferenceOptions();
 
@@ -88,6 +93,7 @@ export function DashboardPage() {
   }
 
   const firstName = applicant.fullName.split(" ")[0];
+
   const registeredAt = new Intl.DateTimeFormat("id-ID", {
     day: "numeric",
     month: "long",
