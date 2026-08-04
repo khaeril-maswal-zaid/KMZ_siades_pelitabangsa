@@ -1,4 +1,7 @@
-import type { ApplicantSession } from "@/features/pmb/types/registration.types";
+import type {
+  ApplicantSession,
+  StudySelection,
+} from "@/features/pmb/types/registration.types";
 
 export type LoginRequest = {
   email: string;
@@ -27,4 +30,5 @@ export type AuthenticationResult = {
   token: string;
   user: AuthUser;
   applicant: ApplicantSession;
+  selection?: StudySelection;
 };

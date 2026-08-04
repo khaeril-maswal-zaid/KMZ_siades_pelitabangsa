@@ -5,6 +5,11 @@ const resourceIdentifierSchema = z.object({
   type: z.string().min(1),
 });
 
+const includedResourceSchema = resourceIdentifierSchema.extend({
+  attributes: z.record(z.unknown()).optional(),
+  relationships: z.record(z.unknown()).optional(),
+});
+
 export const authenticationResponseSchema = z.object({
   data: z.object({
     id: z.string().min(1),
@@ -17,17 +22,20 @@ export const authenticationResponseSchema = z.object({
     }),
     relationships: z
       .object({
-        user: z.object({ data: resourceIdentifierSchema }),
+        user: z
+          .object({
+            data: resourceIdentifierSchema,
+          })
+          .optional(),
+        studyProgramChoices: z
+          .object({
+            data: z.array(resourceIdentifierSchema).default([]),
+          })
+          .optional(),
       })
       .optional(),
   }),
-  included: z
-    .array(
-      resourceIdentifierSchema.extend({
-        attributes: z.object({ email: z.email() }),
-      }),
-    )
-    .default([]),
+  included: z.array(includedResourceSchema).default([]),
   meta: z.object({
     message: z.string().min(1),
     token: z.string().min(1),

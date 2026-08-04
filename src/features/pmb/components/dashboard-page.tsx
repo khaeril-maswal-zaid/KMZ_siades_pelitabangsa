@@ -69,7 +69,7 @@ export function DashboardPage() {
       return;
     }
 
-    if (!selection || !selection.studySystemId || !selection.admissionPathId) {
+    if (!selection || !selection.programId || !selection.programName) {
       router.replace("/pendaftaran/pilih-program");
     } else if (!applicant) {
       router.replace("/pendaftaran/registrasi");
@@ -79,8 +79,8 @@ export function DashboardPage() {
   if (
     !isReady ||
     !selection ||
-    !selection.studySystemId ||
-    !selection.admissionPathId ||
+    !selection.programId ||
+    !selection.programName ||
     !applicant ||
     !data ||
     !referenceOptions

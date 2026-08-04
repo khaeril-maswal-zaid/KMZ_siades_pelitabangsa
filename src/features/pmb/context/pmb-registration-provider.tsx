@@ -33,7 +33,10 @@ const STORAGE_KEY = "arunika_pmb_registration_v1";
 type PmbRegistrationContextValue = RegistrationState & {
   isReady: boolean;
   setSelection: (selection: StudySelection) => void;
-  completeRegistration: (applicant: ApplicantSession) => void;
+  completeRegistration: (
+    applicant: ApplicantSession,
+    selection?: StudySelection,
+  ) => void;
   selectPaymentBank: (bankId: PaymentBankId) => void;
   setVirtualAccount: (virtualAccount: VirtualAccount) => void;
   completePayment: (receipt: PaymentReceipt) => void;
@@ -53,11 +56,7 @@ const initialState: RegistrationState = {
 const PmbRegistrationContext =
   createContext<PmbRegistrationContextValue | null>(null);
 
-export function PmbRegistrationProvider({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export function PmbRegistrationProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<RegistrationState>(initialState);
   const [isReady, setIsReady] = useState(false);
 
@@ -106,9 +105,7 @@ export function PmbRegistrationProvider({
             formDraft: selectionChanged
               ? emptyApplicationFormDraft
               : current.formDraft,
-            formSubmission: selectionChanged
-              ? null
-              : current.formSubmission,
+            formSubmission: selectionChanged ? null : current.formSubmission,
             applicant:
               selectionChanged && current.applicant
                 ? {
@@ -118,15 +115,23 @@ export function PmbRegistrationProvider({
                 : current.applicant,
           };
         }),
-      completeRegistration: (applicant) =>
+      completeRegistration: (applicant, nextSelection) =>
         setState((current) => {
           const accountChanged =
             current.applicant &&
             current.applicant.accountId !== applicant.accountId;
 
           return accountChanged
-            ? { ...initialState, applicant }
-            : { ...current, applicant };
+            ? {
+                ...initialState,
+                applicant,
+                selection: nextSelection ?? null,
+              }
+            : {
+                ...current,
+                applicant,
+                selection: nextSelection ?? current.selection,
+              };
         }),
       selectPaymentBank: (bankId) =>
         setState((current) => ({
@@ -170,7 +175,7 @@ export function PmbRegistrationProvider({
           ...current,
           applicant: current.applicant
             ? {
-              ...current.applicant,
+                ...current.applicant,
                 applicantNumber: formSubmission.applicantNumber,
                 status: "Jadwal Seleksi Tes Potensi Akademik",
               }

@@ -52,7 +52,7 @@ export function LoginPage() {
         password,
       });
       establishSession(result.token, result.user);
-      completeRegistration(result.applicant);
+      completeRegistration(result.applicant, result.selection);
       toast.success("Login berhasil.");
       router.push("/dashboard");
     } catch (error) {

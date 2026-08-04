@@ -89,7 +89,7 @@ export function RegistrationPage() {
       });
 
       establishSession(result.token, result.user);
-      completeRegistration(result.applicant);
+      completeRegistration(result.applicant, result.selection);
       toast.success("Akun pendaftaran berhasil dibuat.");
       router.push("/dashboard");
     } catch (error) {

@@ -17,13 +17,48 @@ export function mapAuthenticationResponse(
 
   const response = parsedResponse.data;
   const attributes = response.data.attributes;
-  const relatedUserId = response.data.relationships?.user.data.id;
+  const relatedUserId = response.data.relationships?.user?.data.id;
+  const studyProgramChoiceData =
+    response.data.relationships?.studyProgramChoices?.data[0];
   const includedUser = response.included.find(
     (item) =>
       item.type === "users" && (!relatedUserId || item.id === relatedUserId),
   );
-  const email = includedUser?.attributes.email ?? fallbackEmail;
+  const email =
+    typeof includedUser?.attributes?.email === "string"
+      ? includedUser.attributes.email
+      : fallbackEmail;
   const token = response.meta.token;
+
+  const studyProgramChoice = response.included.find(
+    (item) =>
+      item.type === "pmb_study_program_choices" &&
+      studyProgramChoiceData?.id === item.id,
+  );
+  const masterStudyProgramId =
+    studyProgramChoice?.relationships?.studyProgram?.data?.id;
+  const masterStudyProgram = response.included.find(
+    (item) =>
+      item.type === "master_study_programs" && masterStudyProgramId === item.id,
+  );
+
+  const selection =
+    masterStudyProgram && studyProgramChoiceData
+      ? {
+          level: masterStudyProgram.attributes?.level ?? "",
+          faculty: "",
+          programId: masterStudyProgramId ?? "",
+          programName: masterStudyProgram.attributes?.name ?? "",
+          studySystemId: "",
+          studySystem: "",
+          admissionPathId: "",
+          admissionPathName: "",
+          admissionPathDescription: "",
+          waveId: "",
+          waveName: "",
+          registrationFee: 0,
+        }
+      : undefined;
 
   return {
     token,
@@ -42,5 +77,6 @@ export function mapAuthenticationResponse(
       status: "Menunggu Pembayaran",
       registeredAt: attributes.created_at,
     },
+    selection,
   };
 }
