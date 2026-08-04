@@ -9,7 +9,7 @@ import {
   Route,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/features/auth/context/auth-provider";
 import { PmbFlowShell } from "@/features/pmb/components/pmb-flow-shell";
@@ -22,6 +22,7 @@ import {
   getStudyLevels,
   resolveStudySelection,
 } from "@/features/pmb/utils/study-selection";
+import { hasStudyProgramSelection } from "@/features/pmb/utils/registration-flow";
 import { getApiErrorMessage } from "@/lib/api-error";
 
 const studySessionLabels: Record<string, string> = {
@@ -36,18 +37,37 @@ export function ProgramSelectionPage({
   initialProgramId?: string;
 }) {
   const router = useRouter();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isReady: isAuthReady } = useAuth();
   const landingQuery = usePmbLanding();
   const referenceQuery = useRegistrationReferenceOptions();
   const { data } = landingQuery;
   const { data: referenceOptions } = referenceQuery;
-  const { applicant, isReady, setSelection } = usePmbRegistration();
+  const {
+    applicant,
+    selection: existingSelection,
+    isReady,
+    setSelection,
+  } = usePmbRegistration();
   const [changedProgramId, setChangedProgramId] = useState<string | null>(null);
   const [isChangingProgram, setIsChangingProgram] = useState(false);
   const [selectedLevel, setSelectedLevel] = useState<string>();
   const [selectedCampus, setSelectedCampus] = useState("");
   const [selectedSession, setSelectedSession] = useState("");
   const [selectedAdmissionPathId, setSelectedAdmissionPathId] = useState("");
+
+  const shouldReturnToDashboard = Boolean(
+    isAuthReady &&
+      isReady &&
+      isAuthenticated &&
+      applicant &&
+      hasStudyProgramSelection(existingSelection),
+  );
+
+  useEffect(() => {
+    if (shouldReturnToDashboard) {
+      router.replace("/dashboard");
+    }
+  }, [router, shouldReturnToDashboard]);
 
   const levels = useMemo(() => (data ? getStudyLevels(data) : []), [data]);
   const activeLevel =
@@ -141,7 +161,7 @@ export function ProgramSelectionPage({
 
   const queryError = landingQuery.error ?? referenceQuery.error;
 
-  if (queryError) {
+  if (queryError && !shouldReturnToDashboard) {
     return (
       <div className="grid min-h-screen place-items-center bg-[#f5f8fd] px-5">
         <div
@@ -172,7 +192,13 @@ export function ProgramSelectionPage({
     );
   }
 
-  if (!data || !referenceOptions || !isReady) {
+  if (
+    !isAuthReady ||
+    !isReady ||
+    shouldReturnToDashboard ||
+    !data ||
+    !referenceOptions
+  ) {
     return (
       <div className="grid min-h-screen place-items-center bg-[#f5f8fd]">
         <div className="size-9 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />

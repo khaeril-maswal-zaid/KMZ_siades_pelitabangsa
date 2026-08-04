@@ -41,7 +41,7 @@ export type RegistrationFormValues = z.input<typeof registrationFormSchema>;
 
 export const studySelectionSchema = z.object({
   level: z.string().min(1),
-  faculty: z.string().min(1),
+  faculty: z.string().default(""),
   programId: z.string().min(1),
   programName: z.string().min(1),
   studySystemId: z.string().default(""),
@@ -49,8 +49,8 @@ export const studySelectionSchema = z.object({
   admissionPathId: z.string().default(""),
   admissionPathName: z.string().default(""),
   admissionPathDescription: z.string().default(""),
-  waveId: z.string().min(1),
-  waveName: z.string().min(1),
+  waveId: z.string().default(""),
+  waveName: z.string().default(""),
   registrationFee: z.number().nonnegative(),
 });
 

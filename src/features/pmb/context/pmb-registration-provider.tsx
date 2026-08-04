@@ -120,17 +120,27 @@ export function PmbRegistrationProvider({ children }: { children: ReactNode }) {
           const accountChanged =
             current.applicant &&
             current.applicant.accountId !== applicant.accountId;
+          const canMergeSelection =
+            !current.applicant ||
+            current.applicant.accountId === applicant.accountId;
+          const resolvedSelection = nextSelection
+            ? canMergeSelection && current.selection
+              ? mergeStudySelection(current.selection, nextSelection)
+              : nextSelection
+            : accountChanged
+              ? null
+              : current.selection;
 
           return accountChanged
             ? {
                 ...initialState,
                 applicant,
-                selection: nextSelection ?? null,
+                selection: resolvedSelection,
               }
             : {
                 ...current,
                 applicant,
-                selection: nextSelection ?? current.selection,
+                selection: resolvedSelection,
               };
         }),
       selectPaymentBank: (bankId) =>
@@ -204,4 +214,27 @@ export function usePmbRegistration() {
   }
 
   return context;
+}
+
+function mergeStudySelection(
+  current: StudySelection,
+  incoming: StudySelection,
+): StudySelection {
+  return {
+    level: incoming.level || current.level,
+    faculty: incoming.faculty || current.faculty,
+    programId: incoming.programId || current.programId,
+    programName: incoming.programName || current.programName,
+    studySystemId: incoming.studySystemId || current.studySystemId,
+    studySystem: incoming.studySystem || current.studySystem,
+    admissionPathId: incoming.admissionPathId || current.admissionPathId,
+    admissionPathName:
+      incoming.admissionPathName || current.admissionPathName,
+    admissionPathDescription:
+      incoming.admissionPathDescription || current.admissionPathDescription,
+    waveId: incoming.waveId || current.waveId,
+    waveName: incoming.waveName || current.waveName,
+    registrationFee:
+      incoming.registrationFee || current.registrationFee,
+  };
 }

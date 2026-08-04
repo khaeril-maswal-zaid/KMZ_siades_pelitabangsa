@@ -22,6 +22,7 @@ import {
   registrationFormSchema,
   type RegistrationFormValues,
 } from "@/features/pmb/schemas/registration.schema";
+import { hasCompleteStudySelection } from "@/features/pmb/utils/registration-flow";
 import { getApiErrorMessage } from "@/lib/api-error";
 
 const inputClassName =
@@ -30,7 +31,11 @@ const inputClassName =
 export function RegistrationPage() {
   const router = useRouter();
   const { selection, isReady, completeRegistration } = usePmbRegistration();
-  const { establishSession } = useAuth();
+  const {
+    establishSession,
+    isAuthenticated,
+    isReady: isAuthReady,
+  } = useAuth();
   const registerApplicant = useRegisterApplicant();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
@@ -54,13 +59,16 @@ export function RegistrationPage() {
   });
 
   useEffect(() => {
-    if (
-      isReady &&
-      (!selection || !selection.studySystemId || !selection.admissionPathId)
-    ) {
+    if (!isAuthReady || !isReady) {
+      return;
+    }
+
+    if (isAuthenticated) {
+      router.replace("/dashboard");
+    } else if (!hasCompleteStudySelection(selection)) {
       router.replace("/pendaftaran/pilih-program");
     }
-  }, [isReady, router, selection]);
+  }, [isAuthenticated, isAuthReady, isReady, router, selection]);
 
   const password = useWatch({ control, name: "password" });
   const passwordScore = [
@@ -71,7 +79,7 @@ export function RegistrationPage() {
   ].filter(Boolean).length;
 
   async function onSubmit(values: RegistrationFormValues) {
-    if (!selection || !selection.studySystemId || !selection.admissionPathId) {
+    if (!hasCompleteStudySelection(selection)) {
       toast.error("Lengkapi pilihan program studi terlebih dahulu.");
       router.push("/pendaftaran/pilih-program");
       return;
@@ -103,10 +111,10 @@ export function RegistrationPage() {
   }
 
   if (
+    !isAuthReady ||
     !isReady ||
-    !selection ||
-    !selection.studySystemId ||
-    !selection.admissionPathId
+    isAuthenticated ||
+    !hasCompleteStudySelection(selection)
   ) {
     return (
       <div className="grid min-h-screen place-items-center bg-[#f5f8fd]">

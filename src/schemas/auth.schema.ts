@@ -5,9 +5,13 @@ const resourceIdentifierSchema = z.object({
   type: z.string().min(1),
 });
 
+const toOneRelationshipSchema = z.object({
+  data: resourceIdentifierSchema.nullable(),
+});
+
 const includedResourceSchema = resourceIdentifierSchema.extend({
-  attributes: z.record(z.unknown()).optional(),
-  relationships: z.record(z.unknown()).optional(),
+  attributes: z.record(z.string(), z.unknown()).optional(),
+  relationships: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const authenticationResponseSchema = z.object({
@@ -23,10 +27,11 @@ export const authenticationResponseSchema = z.object({
     relationships: z
       .object({
         user: z
-          .object({
-            data: resourceIdentifierSchema,
-          })
+          .object({ data: resourceIdentifierSchema })
           .optional(),
+        admissionPeriod: toOneRelationshipSchema.optional(),
+        admissionPath: toOneRelationshipSchema.optional(),
+        classSchedule: toOneRelationshipSchema.optional(),
         studyProgramChoices: z
           .object({
             data: z.array(resourceIdentifierSchema).default([]),

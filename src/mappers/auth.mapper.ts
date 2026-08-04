@@ -18,6 +18,11 @@ export function mapAuthenticationResponse(
   const response = parsedResponse.data;
   const attributes = response.data.attributes;
   const relatedUserId = response.data.relationships?.user?.data.id;
+  const admissionPeriodId =
+    response.data.relationships?.admissionPeriod?.data?.id;
+  const admissionPathId = response.data.relationships?.admissionPath?.data?.id;
+  const classScheduleId =
+    response.data.relationships?.classSchedule?.data?.id;
   const studyProgramChoiceData =
     response.data.relationships?.studyProgramChoices?.data[0];
   const includedUser = response.included.find(
@@ -35,27 +40,47 @@ export function mapAuthenticationResponse(
       item.type === "pmb_study_program_choices" &&
       studyProgramChoiceData?.id === item.id,
   );
-  const masterStudyProgramId =
-    studyProgramChoice?.relationships?.studyProgram?.data?.id;
+  const masterStudyProgramId = getRelatedResourceId(
+    studyProgramChoice,
+    "studyProgram",
+  );
   const masterStudyProgram = response.included.find(
     (item) =>
       item.type === "master_study_programs" && masterStudyProgramId === item.id,
+  );
+  const admissionPeriod = response.included.find(
+    (item) =>
+      item.type === "master_admission_periods" &&
+      admissionPeriodId === item.id,
+  );
+  const admissionPath = response.included.find(
+    (item) =>
+      item.type === "master_admission_paths" && admissionPathId === item.id,
+  );
+  const classSchedule = response.included.find(
+    (item) =>
+      item.type === "master_class_schedules" && classScheduleId === item.id,
   );
 
   const selection =
     masterStudyProgram && studyProgramChoiceData
       ? {
-          level: masterStudyProgram.attributes?.level ?? "",
+          level:
+            getStringAttribute(masterStudyProgram, "level") ||
+            "Jenjang belum tersedia",
           faculty: "",
           programId: masterStudyProgramId ?? "",
-          programName: masterStudyProgram.attributes?.name ?? "",
-          studySystemId: "",
-          studySystem: "",
-          admissionPathId: "",
-          admissionPathName: "",
-          admissionPathDescription: "",
-          waveId: "",
-          waveName: "",
+          programName: getStringAttribute(masterStudyProgram, "name"),
+          studySystemId: classScheduleId ?? "",
+          studySystem: getStringAttribute(classSchedule, "name"),
+          admissionPathId: admissionPathId ?? "",
+          admissionPathName: getStringAttribute(admissionPath, "name"),
+          admissionPathDescription: getStringAttribute(
+            admissionPath,
+            "description",
+          ),
+          waveId: admissionPeriodId ?? "",
+          waveName: getStringAttribute(admissionPeriod, "name"),
           registrationFee: 0,
         }
       : undefined;
@@ -79,4 +104,32 @@ export function mapAuthenticationResponse(
     },
     selection,
   };
+}
+
+function getStringAttribute(
+  resource: { attributes?: Record<string, unknown> } | undefined,
+  attribute: string,
+) {
+  const value = resource?.attributes?.[attribute];
+  return typeof value === "string" ? value : "";
+}
+
+function getRelatedResourceId(
+  resource:
+    | { relationships?: Record<string, unknown> }
+    | undefined,
+  relationshipName: string,
+) {
+  const relationship = resource?.relationships?.[relationshipName];
+  if (!relationship || typeof relationship !== "object") {
+    return undefined;
+  }
+
+  const data = (relationship as { data?: unknown }).data;
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return undefined;
+  }
+
+  const id = (data as { id?: unknown }).id;
+  return typeof id === "string" ? id : undefined;
 }

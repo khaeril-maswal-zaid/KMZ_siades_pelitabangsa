@@ -28,6 +28,7 @@ import { usePmbRegistration } from "@/features/pmb/context/pmb-registration-prov
 import { usePmbDashboard } from "@/features/pmb/hooks/use-pmb-dashboard";
 import { usePmbLanding } from "@/features/pmb/hooks/use-pmb-landing";
 import { useRegistrationReferenceOptions } from "@/features/pmb/hooks/use-pmb-references";
+import { hasStudyProgramSelection } from "@/features/pmb/utils/registration-flow";
 import { resolveStudySelection } from "@/features/pmb/utils/study-selection";
 
 const currencyFormatter = new Intl.NumberFormat("id-ID", {
@@ -69,7 +70,7 @@ export function DashboardPage() {
       return;
     }
 
-    if (!selection || !selection.programId || !selection.programName) {
+    if (!hasStudyProgramSelection(selection)) {
       router.replace("/pendaftaran/pilih-program");
     } else if (!applicant) {
       router.replace("/pendaftaran/registrasi");
@@ -78,9 +79,7 @@ export function DashboardPage() {
 
   if (
     !isReady ||
-    !selection ||
-    !selection.programId ||
-    !selection.programName ||
+    !hasStudyProgramSelection(selection) ||
     !applicant ||
     !data ||
     !referenceOptions
@@ -432,7 +431,7 @@ function DashboardDetail({
       <div>
         <p className="text-[11px] font-semibold text-slate-400">{label}</p>
         <p className="mt-0.5 text-sm font-bold leading-5 text-slate-900">
-          {value}
+          {value || "Belum tersedia"}
         </p>
       </div>
     </div>

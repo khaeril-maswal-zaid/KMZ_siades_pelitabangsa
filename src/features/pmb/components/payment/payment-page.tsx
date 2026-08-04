@@ -14,6 +14,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
+import { useAuth } from "@/features/auth/context/auth-provider";
 import { PaymentInstructions } from "@/features/pmb/components/payment/payment-instructions";
 import { PaymentMethodSelection } from "@/features/pmb/components/payment/payment-method-selection";
 import { PaymentSummaryCard } from "@/features/pmb/components/payment/payment-summary-card";
@@ -24,6 +25,7 @@ import {
   usePaymentMethods,
   useSimulatePayment,
 } from "@/features/pmb/hooks/use-payment";
+import { hasStudyProgramSelection } from "@/features/pmb/utils/registration-flow";
 
 const currencyFormatter = new Intl.NumberFormat("id-ID", {
   style: "currency",
@@ -41,6 +43,7 @@ const dateFormatter = new Intl.DateTimeFormat("id-ID", {
 
 export function PaymentPage() {
   const router = useRouter();
+  const { isAuthenticated, isReady: isAuthReady } = useAuth();
   const {
     applicant,
     selection,
@@ -55,21 +58,29 @@ export function PaymentPage() {
   const simulatePayment = useSimulatePayment();
 
   useEffect(() => {
-    if (!isReady) {
+    if (!isAuthReady || !isReady) {
       return;
     }
-    if (!selection || !selection.studySystemId || !selection.admissionPathId) {
-      router.replace("/pendaftaran/pilih-program");
-    } else if (!applicant) {
-      router.replace("/pendaftaran/registrasi");
+
+    if (!isAuthenticated) {
+      router.replace("/pendaftaran/login");
+    } else if (!applicant || !hasStudyProgramSelection(selection)) {
+      router.replace("/dashboard");
     }
-  }, [applicant, isReady, router, selection]);
+  }, [
+    applicant,
+    isAuthenticated,
+    isAuthReady,
+    isReady,
+    router,
+    selection,
+  ]);
 
   if (
+    !isAuthReady ||
     !isReady ||
-    !selection ||
-    !selection.studySystemId ||
-    !selection.admissionPathId ||
+    !isAuthenticated ||
+    !hasStudyProgramSelection(selection) ||
     !applicant ||
     !methods
   ) {

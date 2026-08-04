@@ -13,6 +13,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useAuth } from "@/features/auth/context/auth-provider";
 import { AddressStep } from "@/features/pmb/components/application-form/address-step";
 import { ApplicationFormStepper } from "@/features/pmb/components/application-form/application-form-stepper";
 import { ConfirmationStep } from "@/features/pmb/components/application-form/confirmation-step";
@@ -30,6 +31,7 @@ import type {
   EducationData,
   PersonalData,
 } from "@/features/pmb/types/application-form.types";
+import { hasStudyProgramSelection } from "@/features/pmb/utils/registration-flow";
 
 const savedDateFormatter = new Intl.DateTimeFormat("id-ID", {
   day: "numeric",
@@ -40,6 +42,7 @@ const savedDateFormatter = new Intl.DateTimeFormat("id-ID", {
 
 export function ApplicationFormPage() {
   const router = useRouter();
+  const { isAuthenticated, isReady: isAuthReady } = useAuth();
   const {
     selection,
     applicant,
@@ -49,12 +52,13 @@ export function ApplicationFormPage() {
   } = usePmbRegistration();
 
   useEffect(() => {
-    if (!isReady) {
+    if (!isAuthReady || !isReady) {
       return;
     }
-    if (!selection || !selection.studySystemId || !selection.admissionPathId) {
-      router.replace("/pendaftaran/pilih-program");
-    } else if (!applicant) {
+
+    if (!isAuthenticated) {
+      router.replace("/pendaftaran/login");
+    } else if (!applicant || !hasStudyProgramSelection(selection)) {
       router.replace("/dashboard");
     } else if (!payment.receipt) {
       router.replace("/dashboard/pembayaran");
@@ -64,6 +68,8 @@ export function ApplicationFormPage() {
   }, [
     applicant,
     formSubmission,
+    isAuthenticated,
+    isAuthReady,
     isReady,
     payment.receipt,
     router,
@@ -71,10 +77,10 @@ export function ApplicationFormPage() {
   ]);
 
   if (
+    !isAuthReady ||
     !isReady ||
-    !selection ||
-    !selection.studySystemId ||
-    !selection.admissionPathId ||
+    !isAuthenticated ||
+    !hasStudyProgramSelection(selection) ||
     !applicant ||
     !payment.receipt ||
     formSubmission
