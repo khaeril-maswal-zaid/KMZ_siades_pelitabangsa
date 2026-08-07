@@ -15,6 +15,7 @@ export default async function ChooseProgramPage({
   }>;
 }) {
   const query = await searchParams;
+
   const initialProgramId =
     typeof query.program_studi === "string" ? query.program_studi : undefined;
 
